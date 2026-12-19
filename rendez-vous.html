@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prendre rendez-vous – Farida Kaddour</title>
+<meta name="description" content="Cours d'anglais à Mulhouse pour enfants, collégiens, lycéens, étudiants, adultes et professionnels. Farida Kaddour, professeure d'anglais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="index.html" class="logo">Farida Kaddour<span>.</span></a>
+    <button class="burger" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
+    <nav>
+      <ul id="menu">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="cours.html">Cours & tarifs</a></li>
+        <li><a href="rendez-vous.html">Rendez-vous</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="connexion.html" class="btn nav-btn" style="color:#fff">Espace élève</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-top" id="rdv">
+  <div class="wrap">
+    <h2>Prendre rendez-vous</h2>
+    <p class="lead">Remplissez ce formulaire : votre demande part par e-mail et Farida vous confirme le créneau.</p>
+    <div class="tool" style="margin-bottom:20px;background:var(--accent-soft);border-color:#f1c9bd"><strong>Déjà élève ?</strong> Connectez-vous à votre <a href="connexion.html">espace élève</a> pour réserver directement un créneau libre.</div>
+    <form id="rdvForm">
+      <div class="row">
+        <div><label>Nom et prénom *</label><input name="nom" required></div>
+        <div><label>E-mail *</label><input name="email" type="email" required></div>
+        <div><label>Téléphone</label><input name="tel" type="tel"></div>
+      </div>
+      <div class="row">
+        <div><label>Profil de l'élève *</label>
+          <select name="profil" required>
+            <option value="">Choisir…</option>
+            <option>Enfant / collégien</option><option>Lycéen / étudiant</option><option>Adulte / professionnel</option>
+          </select></div>
+        <div><label>Type de rendez-vous *</label>
+          <select name="type" required>
+            <option value="">Choisir…</option>
+            <option>Bilan de niveau</option><option>Cours individuel</option><option>Forfait</option>
+          </select></div>
+        <div><label>Format</label>
+          <select name="format"><option>En présentiel (Mulhouse)</option><option>En ligne</option></select></div>
+      </div>
+      <div class="row">
+        <div><label>Date souhaitée *</label><input name="date" type="date" required></div>
+        <div><label>Créneau *</label>
+          <select name="creneau" required>
+            <option value="">Choisir…</option>
+            <option>Matin (9h – 12h)</option><option>Après-midi (14h – 17h)</option><option>Fin de journée (17h – 20h)</option><option>Mercredi après-midi</option><option>Samedi matin</option>
+          </select></div>
+      </div>
+      <div style="margin-bottom:16px"><label>Objectif / message</label><textarea name="message" placeholder="Ex. : préparation au bac, remise à niveau, anglais pour le travail…"></textarea></div>
+      <button class="btn" type="submit">Envoyer la demande</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© <span id="year"></span> Farida Kaddour · Cours d'anglais à Mulhouse · <a href="contact.html">Contact</a></div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

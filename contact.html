@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact – Farida Kaddour</title>
+<meta name="description" content="Cours d'anglais à Mulhouse pour enfants, collégiens, lycéens, étudiants, adultes et professionnels. Farida Kaddour, professeure d'anglais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="index.html" class="logo">Farida Kaddour<span>.</span></a>
+    <button class="burger" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
+    <nav>
+      <ul id="menu">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="cours.html">Cours & tarifs</a></li>
+        <li><a href="rendez-vous.html">Rendez-vous</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="connexion.html" class="btn nav-btn" style="color:#fff">Espace élève</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-top" id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Coordonnées</h3>
+        <p>📍 Mulhouse (68)<br>
+        ✉️ <a id="mailLink" href="#">[adresse e-mail]</a><br>
+        📞 <a id="telLink" href="#">[téléphone]</a></p>
+        <p class="note">Réponse sous 24 à 48 h.</p>
+      </div>
+      <form id="contactForm" style="grid-column:span 2">
+        <div class="row">
+          <div><label>Nom *</label><input name="nom" required></div>
+          <div><label>E-mail *</label><input name="email" type="email" required></div>
+        </div>
+        <div style="margin-bottom:16px"><label>Message *</label><textarea name="message" required></textarea></div>
+        <button class="btn" type="submit">Envoyer</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© <span id="year"></span> Farida Kaddour · Cours d'anglais à Mulhouse · <a href="contact.html">Contact</a></div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
