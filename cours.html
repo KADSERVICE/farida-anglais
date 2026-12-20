@@ -30,33 +30,106 @@
 <section class="page-top" id="cours">
   <div class="wrap">
     <h2>Formations et tarifs</h2>
-    <p class="lead">Chaque parcours commence par un bilan de niveau pour définir les objectifs ensemble.</p>
-    <div class="grid">
-      <div class="card">
-        <h3>Enfants & collégiens</h3>
-        <div class="price">[XX] € <small>/ heure</small></div>
-        <ul><li>Soutien scolaire et devoirs</li><li>Bases de grammaire et vocabulaire</li><li>Préparation au brevet</li></ul>
-      </div>
-      <div class="card">
-        <h3>Lycéens & étudiants</h3>
-        <div class="price">[XX] € <small>/ heure</small></div>
-        <ul><li>Préparation au bac</li><li>Expression écrite et orale</li><li>TOEIC, TOEFL, IELTS</li></ul>
-      </div>
-      <div class="card">
-        <h3>Adultes & professionnels</h3>
-        <div class="price">[XX] € <small>/ heure</small></div>
-        <ul><li>Anglais professionnel</li><li>Conversation et prise de parole</li><li>Préparation d'entretiens et de voyages</li></ul>
-      </div>
-      <div class="card">
-        <h3>Forfaits</h3>
-        <div class="price">[XX] € <small>/ 10 heures</small></div>
-        <ul><li>Tarif dégressif</li><li>Fiche de suivi incluse</li><li>Évaluation en début et fin de parcours</li></ul>
-      </div>
+    <p class="lead">Chaque parcours commence par un bilan de niveau gratuit pour définir vos objectifs. Cliquez sur une formation pour voir le détail.</p>
+
+    <div class="choice">
+      <button class="choice-card" data-target="general" aria-expanded="false">
+        <span class="choice-icon">🇬🇧</span>
+        <span><strong>Anglais général</strong><br><span class="muted">6 niveaux, du débutant (A1) à la maîtrise (C2)</span></span>
+        <span class="chev">▾</span>
+      </button>
+      <button class="choice-card" data-target="pro" aria-expanded="false">
+        <span class="choice-icon">💼</span>
+        <span><strong>Anglais professionnel</strong><br><span class="muted">Réunions, e-mails, présentations, entretiens…</span></span>
+        <span class="chev">▾</span>
+      </button>
     </div>
-    <p style="margin-top:28px"><a href="financement.html" class="btn light">Voir les solutions de financement</a> <a href="rendez-vous.html" class="btn">Prendre rendez-vous</a></p>
-    <p class="note">[ Tarifs à compléter. Mentionner si besoin : paiement CESU, crédit d'impôt, cours en ligne. ]</p>
+
+    <div class="choice-panel" id="general" hidden>
+      <h3>Anglais général – niveaux du Cadre européen (CECRL)</h3>
+      <p class="muted">Vous ne connaissez pas votre niveau ? Le bilan de départ permet de le déterminer.</p>
+      <div class="levels">
+          <div class="level">
+            <div class="lv-tag">A1</div>
+            <div><h4>Débutant</h4><p>Comprendre et utiliser des expressions simples du quotidien, se présenter, poser des questions simples et y répondre.</p>
+            <p class="muted small">Durée indicative : [ à compléter ] · Tarif : [ à compléter ]</p></div>
+          </div>
+          <div class="level">
+            <div class="lv-tag">A2</div>
+            <div><h4>Élémentaire</h4><p>Échanger sur des sujets familiers (famille, travail, achats, loisirs), décrire son environnement et ses besoins immédiats.</p>
+            <p class="muted small">Durée indicative : [ à compléter ] · Tarif : [ à compléter ]</p></div>
+          </div>
+          <div class="level">
+            <div class="lv-tag">B1</div>
+            <div><h4>Intermédiaire</h4><p>Se débrouiller en voyage, raconter un événement ou une expérience, donner son avis et expliquer un projet simplement.</p>
+            <p class="muted small">Durée indicative : [ à compléter ] · Tarif : [ à compléter ]</p></div>
+          </div>
+          <div class="level">
+            <div class="lv-tag">B2</div>
+            <div><h4>Intermédiaire avancé</h4><p>Discuter avec aisance avec un anglophone, comprendre des textes et des émissions plus complexes, argumenter un point de vue.</p>
+            <p class="muted small">Durée indicative : [ à compléter ] · Tarif : [ à compléter ]</p></div>
+          </div>
+          <div class="level">
+            <div class="lv-tag">C1</div>
+            <div><h4>Avancé</h4><p>S'exprimer spontanément et avec précision, utiliser l'anglais avec souplesse dans la vie sociale, les études et le travail.</p>
+            <p class="muted small">Durée indicative : [ à compléter ] · Tarif : [ à compléter ]</p></div>
+          </div>
+          <div class="level">
+            <div class="lv-tag">C2</div>
+            <div><h4>Maîtrise</h4><p>Comprendre pratiquement tout ce qui est lu ou entendu, nuancer finement sa pensée, s'exprimer comme un locuteur expérimenté.</p>
+            <p class="muted small">Durée indicative : [ à compléter ] · Tarif : [ à compléter ]</p></div>
+          </div>
+      </div>
+      <p style="margin-top:20px"><a href="rendez-vous.html" class="btn">Réserver mon bilan de niveau</a></p>
+    </div>
+
+    <div class="choice-panel" id="pro" hidden>
+      <h3>Anglais professionnel</h3>
+      <p>Une formation construite autour de votre métier et de vos situations de travail réelles, quel que soit votre niveau de départ.</p>
+      <div class="grid" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+        <div class="card"><h4>Communication orale</h4><ul><li>Réunions et visioconférences</li><li>Appels téléphoniques</li><li>Présentations et prises de parole</li><li>Négociation</li></ul></div>
+        <div class="card"><h4>Communication écrite</h4><ul><li>E-mails et courriers professionnels</li><li>Comptes rendus et rapports</li><li>Vocabulaire de votre secteur</li></ul></div>
+        <div class="card"><h4>Carrière</h4><ul><li>CV et lettre de motivation en anglais</li><li>Préparation aux entretiens d'embauche</li><li>Préparation aux certifications [ ex. TOEIC, Linguaskill – à préciser ]</li></ul></div>
+        <div class="card"><h4>Modalités</h4><ul><li>Cours individuels ou en petit groupe</li><li>En présentiel à Mulhouse, en entreprise ou à distance</li><li>Durée et tarif : [ à compléter ]</li></ul></div>
+      </div>
+      <p style="margin-top:20px"><a href="financement.html" class="btn light">Voir les financements</a> <a href="rendez-vous.html" class="btn">Demander un devis</a></p>
+    </div>
   </div>
 </section>
+
+<style>
+  .choice{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:700px){.choice{grid-template-columns:1fr}}
+  .choice-card{display:flex;align-items:center;gap:16px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:24px;font:inherit;color:var(--ink);cursor:pointer;transition:.15s}
+  .choice-card strong{font-family:Fraunces,Georgia,serif;font-size:1.35rem;color:var(--navy)}
+  .choice-card:hover{border-color:var(--accent)}
+  .choice-card[aria-expanded="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .choice-icon{font-size:2rem}
+  .chev{margin-left:auto;color:var(--accent);font-size:1.3rem;transition:transform .2s}
+  .choice-card[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .choice-panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-top:20px}
+  .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+  .level{display:flex;gap:16px;border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--cream)}
+  .lv-tag{flex:0 0 56px;height:56px;border-radius:12px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-size:1.4rem;font-weight:700}
+  .level h4,.choice-panel h4{margin:0 0 6px;color:var(--navy);font-family:Fraunces,Georgia,serif;font-size:1.1rem}
+  .level p{margin:0 0 6px}
+  .small{font-size:.85rem}
+</style>
+<script>
+  document.querySelectorAll('.choice-card').forEach(btn => btn.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    document.querySelectorAll('.choice-card').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    document.querySelectorAll('.choice-panel').forEach(p => p.hidden = true);
+    if (!open) {
+      btn.setAttribute('aria-expanded', 'true');
+      const panel = document.getElementById(btn.dataset.target);
+      panel.hidden = false; panel.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+      history.replaceState(null, '', '#' + btn.dataset.target);
+    } else history.replaceState(null, '', location.pathname);
+  }));
+  const h = location.hash.slice(1);
+  if (h) { const b = document.querySelector('.choice-card[data-target="' + h + '"]'); if (b) b.click(); }
+</script>
 
 <footer>
   <div class="wrap">© <span id="year"></span> Farida Kaddour · Cours d'anglais à Mulhouse · <a href="rendez-vous.html">Prendre rendez-vous</a> · <a href="contact.html">Contact</a></div>
