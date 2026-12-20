@@ -6,8 +6,8 @@
 <title>Formations et tarifs – KAD SERVICE</title>
 <meta name="description" content="Cours d'anglais à Mulhouse pour enfants, collégiens, lycéens, étudiants, adultes et professionnels. KAD SERVICE, cours et formations en anglais.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -136,7 +136,7 @@
   .choice{display:grid;grid-template-columns:1fr 1fr;gap:20px}
   @media(max-width:700px){.choice{grid-template-columns:1fr}}
   .choice-card{display:flex;align-items:center;gap:16px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:24px;font:inherit;color:var(--ink);cursor:pointer;transition:.15s}
-  .choice-card strong{font-family:Fraunces,Georgia,serif;font-size:1.35rem;color:var(--navy)}
+  .choice-card strong{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:1.35rem;color:var(--navy)}
   .choice-card:hover{border-color:var(--accent)}
   .choice-card[aria-expanded="true"]{border-color:var(--accent);background:var(--accent-soft)}
   .choice-icon{font-size:2rem}
@@ -145,8 +145,8 @@
   .choice-panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px;margin-top:20px}
   .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
   .level{display:flex;gap:16px;border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--cream)}
-  .lv-tag{flex:0 0 56px;height:56px;border-radius:12px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-size:1.4rem;font-weight:700}
-  .level h4,.choice-panel h4{margin:0 0 6px;color:var(--navy);font-family:Fraunces,Georgia,serif;font-size:1.1rem}
+  .lv-tag{flex:0 0 56px;height:56px;border-radius:12px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:1.4rem;font-weight:700}
+  .level h4,.choice-panel h4{margin:0 0 6px;color:var(--navy);font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:1.1rem}
   .level p{margin:0 0 6px}
   .small{font-size:.85rem}
   .fiche{border:2px solid var(--navy);border-radius:12px;padding:20px 22px;margin-top:22px;background:#fff}
@@ -176,7 +176,14 @@
 </script>
 
 <footer>
-  <div class="wrap">© <span id="year"></span> KAD SERVICE · Cours d'anglais à Mulhouse<br><a href="rendez-vous.html">Prendre rendez-vous</a> · <a href="contact.html">Contact</a> · <a href="resultats.html">Nos résultats</a> · <a href="documents.html">Documents</a> · <a href="reclamation.html">Réclamation</a> · <a href="mentions-legales.html">Mentions légales</a></div>
+  <div class="wrap foot">
+    <div class="foot-brand"><strong>KAD SERVICE</strong><span>Cours et formations en anglais à Mulhouse</span><small>© <span id="year"></span> KAD SERVICE</small></div>
+    <ul class="foot-links">
+      <li><a href="rendez-vous.html">Prendre rendez-vous</a></li><li><a href="contact.html">Contact</a></li>
+      <li><a href="resultats.html">Nos résultats</a></li><li><a href="documents.html">Documents</a></li>
+      <li><a href="reclamation.html">Réclamation</a></li><li><a href="mentions-legales.html">Mentions légales</a></li>
+    </ul>
+  </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

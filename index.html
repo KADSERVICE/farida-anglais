@@ -6,8 +6,8 @@
 <title>KAD SERVICE – Cours d'anglais à Mulhouse</title>
 <meta name="description" content="Cours d'anglais à Mulhouse pour enfants, collégiens, lycéens, étudiants, adultes et professionnels. KAD SERVICE, cours et formations en anglais.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -29,13 +29,31 @@
 
 <section class="hero" id="accueil">
   <div class="wrap">
+    <div class="hero-text">
     <span class="tag" data-cms="accueil_bandeau" data-cms-label="Petit bandeau en haut">Mulhouse · en présentiel et en ligne</span>
     <h1 data-cms="accueil_titre" data-cms-label="Titre principal">Cours d'anglais<br>avec KAD SERVICE</h1>
     <p data-cms="accueil_intro" data-cms-label="Phrase d'introduction">Des cours adaptés à chaque âge et à chaque objectif : soutien scolaire, préparation aux examens, anglais professionnel ou conversation.</p>
     <p style="margin-top:28px">
       <a href="rendez-vous.html" class="btn">Prendre rendez-vous</a>
-      <a href="cours.html" class="btn ghost">Voir les cours</a>
+      <a href="cours.html" class="btn ghost">Voir les formations</a>
     </p>
+  </div>
+    <div class="ladder" aria-label="Les 6 niveaux du Cadre européen, de A1 à C2">
+      <div class="step"><b>A1</b><small>Débutant</small></div>
+      <div class="step"><b>A2</b><small>Élémentaire</small></div>
+      <div class="step"><b>B1</b><small>Seuil</small></div>
+      <div class="step"><b>B2</b><small>Avancé</small></div>
+      <div class="step"><b>C1</b><small>Autonome</small></div>
+      <div class="step"><b>C2</b><small>Maîtrise</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="facts">
+  <div class="wrap">
+    <div class="fact"><h3 data-cms="fait1_titre" data-cms-label="Atout 1 – titre">Tous les niveaux</h3><p data-cms="fait1_texte" data-cms-label="Atout 1 – texte">Du premier mot à la maîtrise, de A1 à C2, pour enfants, étudiants et adultes.</p></div>
+    <div class="fact"><h3 data-cms="fait2_titre" data-cms-label="Atout 2 – titre">À Mulhouse ou à distance</h3><p data-cms="fait2_texte" data-cms-label="Atout 2 – texte">Cours en présentiel ou en visio, en individuel ou en petit groupe.</p></div>
+    <div class="fact"><h3 data-cms="fait3_titre" data-cms-label="Atout 3 – titre">Particuliers et entreprises</h3><p data-cms="fait3_texte" data-cms-label="Atout 3 – texte">Anglais général, anglais professionnel et préparation aux certifications.</p></div>
   </div>
 </section>
 
@@ -54,7 +72,14 @@
 </section>
 
 <footer>
-  <div class="wrap">© <span id="year"></span> KAD SERVICE · Cours d'anglais à Mulhouse<br><a href="rendez-vous.html">Prendre rendez-vous</a> · <a href="contact.html">Contact</a> · <a href="resultats.html">Nos résultats</a> · <a href="documents.html">Documents</a> · <a href="reclamation.html">Réclamation</a> · <a href="mentions-legales.html">Mentions légales</a></div>
+  <div class="wrap foot">
+    <div class="foot-brand"><strong>KAD SERVICE</strong><span>Cours et formations en anglais à Mulhouse</span><small>© <span id="year"></span> KAD SERVICE</small></div>
+    <ul class="foot-links">
+      <li><a href="rendez-vous.html">Prendre rendez-vous</a></li><li><a href="contact.html">Contact</a></li>
+      <li><a href="resultats.html">Nos résultats</a></li><li><a href="documents.html">Documents</a></li>
+      <li><a href="reclamation.html">Réclamation</a></li><li><a href="mentions-legales.html">Mentions légales</a></li>
+    </ul>
+  </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
