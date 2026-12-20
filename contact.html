@@ -33,10 +33,10 @@
     <div class="grid">
       <div class="card">
         <h3>Coordonnées</h3>
-        <p>📍 Mulhouse (68)<br>
+        <p>📍 <span data-cms="contact_adresse" data-cms-label="Ville / adresse">Mulhouse (68)</span><br>
         ✉️ <a id="mailLink" href="#">[adresse e-mail]</a><br>
         📞 <a id="telLink" href="#">[téléphone]</a></p>
-        <p class="note">Réponse sous 24 à 48 h.</p>
+        <p class="note" data-cms="contact_delai" data-cms-label="Délai de réponse">Réponse sous 24 à 48 h.</p>
       </div>
       <form id="contactForm" style="grid-column:span 2">
         <div class="row">
@@ -54,6 +54,9 @@
   <div class="wrap">© <span id="year"></span> KAD SERVICE · Cours d'anglais à Mulhouse · <a href="rendez-vous.html">Prendre rendez-vous</a> · <a href="contact.html">Contact</a></div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script src="script.js"></script>
+<script src="cms.js"></script>
 </body>
 </html>

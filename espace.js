@@ -183,7 +183,55 @@ const Prof = {
   init() {
     tabs('Espace professeure', [
       ['Créneaux & réservations', Prof.creneaux], ['Élèves', Prof.eleves],
-      ['Séances & émargement', Prof.seances], ['Évaluations', Prof.evaluations]]);
+      ['Séances & émargement', Prof.seances], ['Évaluations', Prof.evaluations], ['Contenu du site', Prof.contenu]]);
+  },
+
+  async contenu(p) {
+    const PAGES = [['index.html', 'Accueil'], ['cours.html', 'Formations et tarifs'], ['financement.html', 'Financement'],
+      ['accessibilite.html', 'Accessibilité'], ['contact.html', 'Contact'], ['rendez-vous.html', 'Rendez-vous'], ['coord', 'Coordonnées']];
+    const rows = await q(sb.from('contenu').select('cle, valeur'));
+    const map = Object.fromEntries(rows.map(r => [r.cle, r.valeur]));
+    p.innerHTML = `<div class="tool">
+      <p class="muted" style="margin-top:0">Choisissez une page, modifiez les textes, puis cliquez sur « Enregistrer ». Le site est mis à jour immédiatement.<br>
+      Pour les listes : un point par ligne. Pour retirer un badge ou une note : videz le champ.</p>
+      <div class="tabs">${PAGES.map((x, i) => `<button class="tab" data-i="${i}">${x[1]}</button>`).join('')}</div>
+      <div id="cmsBody"></div></div>`;
+    const body = p.querySelector('#cmsBody'), btns = p.querySelectorAll('.tool .tab');
+    const show = async i => {
+      btns.forEach(b => b.classList.toggle('active', b.dataset.i == i));
+      body.innerHTML = '<p class="muted">Chargement…</p>';
+      const [file] = PAGES[i];
+      let fields;
+      if (file === 'coord') {
+        fields = [
+          { k: 'contact_email', label: 'E-mail (affiché sur le site, reçoit les demandes)', type: 'text', def: CONFIG.email },
+          { k: 'contact_tel', label: 'Téléphone', type: 'text', def: CONFIG.telephone }];
+      } else {
+        const html = await (await fetch(file, { cache: 'no-store' })).text();
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        fields = [...doc.querySelectorAll('[data-cms]')].map(el => ({
+          k: el.dataset.cms, label: el.dataset.cmsLabel || el.dataset.cms, type: el.dataset.cmsType || 'text', def: CMS.read(el) }));
+      }
+      const val = f => Object.prototype.hasOwnProperty.call(map, f.k) ? map[f.k] : f.def;
+      body.innerHTML = fields.map(f => {
+        const v = val(f), multi = f.type === 'list' || f.type === 'paras' || v.length > 90 || v.includes('\n');
+        const n = Math.max(3, v.split('\n').reduce((s, l) => s + Math.ceil((l.length + 1) / 95), 0) + 1);
+        return `<div style="margin-bottom:16px"><label>${CMS.esc(f.label)}</label>
+          ${multi ? `<textarea data-k="${f.k}" rows="${n}">${CMS.esc(v)}</textarea>` : `<input data-k="${f.k}" value="${CMS.esc(v)}">`}</div>`;
+      }).join('') + `<div class="actions"><button class="btn" data-save>Enregistrer</button>
+        ${file !== 'coord' ? `<a class="btn light" href="${file}" target="_blank">Voir la page</a>` : ''}</div>`;
+      body.querySelector('[data-save]').onclick = async () => {
+        const changes = fields.map(f => ({ f, v: body.querySelector(`[data-k="${f.k}"]`).value }))
+          .filter(({ f, v }) => v !== val(f))
+          .map(({ f, v }) => ({ cle: f.k, valeur: v, updated_at: new Date().toISOString() }));
+        if (!changes.length) return toast('Aucune modification');
+        await q(sb.from('contenu').upsert(changes));
+        changes.forEach(c => map[c.cle] = c.valeur);
+        toast(changes.length + ' texte(s) enregistré(s) – le site est à jour');
+      };
+    };
+    btns.forEach(b => b.onclick = () => show(+b.dataset.i));
+    show(0);
   },
 
   async creneaux(p) {

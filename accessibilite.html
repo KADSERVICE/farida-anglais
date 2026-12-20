@@ -30,24 +30,24 @@
 <section class="page-top" id="accessibilite">
   <div class="wrap">
     <h2>Accessibilité</h2>
-    <p class="lead">Mes formations sont ouvertes à tous. Si vous êtes en situation de handicap ou avez des besoins particuliers, parlons-en avant le début de la formation : nous chercherons ensemble les adaptations possibles.</p>
+    <p class="lead" data-cms="acc_intro" data-cms-label="Introduction de la page">Mes formations sont ouvertes à tous. Si vous êtes en situation de handicap ou avez des besoins particuliers, parlons-en avant le début de la formation : nous chercherons ensemble les adaptations possibles.</p>
     <div class="grid">
       <div class="card">
         <h3>Référente handicap</h3>
-        <p>Farida Kaddour<br>✉️ <a id="mailLink" href="#">[adresse e-mail]</a><br>📞 <a id="telLink" href="#">[téléphone]</a></p>
+        <p><span data-cms="acc_referente" data-cms-label="Nom de la référente handicap">Farida Kaddour</span><br>✉️ <a id="mailLink" href="#">[adresse e-mail]</a><br>📞 <a id="telLink" href="#">[téléphone]</a></p>
         <p class="muted">Un entretien confidentiel est proposé pour étudier vos besoins.</p>
       </div>
       <div class="card">
         <h3>Adaptations possibles</h3>
-        <ul><li>Rythme et durée des séances adaptés</li><li>Cours en présentiel ou à distance</li><li>Supports adaptés (gros caractères, audio, fichiers numériques)</li><li>Horaires aménagés</li></ul>
+        <ul data-cms="acc_adaptations" data-cms-label="Adaptations possibles (une ligne par point)" data-cms-type="list"><li>Rythme et durée des séances adaptés</li><li>Cours en présentiel ou à distance</li><li>Supports adaptés (gros caractères, audio, fichiers numériques)</li><li>Horaires aménagés</li></ul>
       </div>
       <div class="card">
         <h3>Lieu de formation</h3>
-        <ul><li>[ Préciser : accès personnes à mobilité réduite, étage, ascenseur, stationnement… ]</li><li>Cours à distance possibles si le lieu n'est pas adapté</li></ul>
+        <ul data-cms="acc_lieu" data-cms-label="Lieu de formation (une ligne par point)" data-cms-type="list"><li>[ Préciser : accès personnes à mobilité réduite, étage, ascenseur, stationnement… ]</li><li>Cours à distance possibles si le lieu n'est pas adapté</li></ul>
       </div>
       <div class="card">
         <h3>Partenaires</h3>
-        <ul><li>En cas de besoin, je peux vous orienter vers des organismes spécialisés : Agefiph, Cap emploi, MDPH du Haut-Rhin</li></ul>
+        <ul data-cms="acc_partenaires" data-cms-label="Partenaires (une ligne par point)" data-cms-type="list"><li>En cas de besoin, je peux vous orienter vers des organismes spécialisés : Agefiph, Cap emploi, MDPH du Haut-Rhin</li></ul>
       </div>
     </div>
     <p style="margin-top:28px"><a href="contact.html" class="btn">Me contacter</a></p>
@@ -58,6 +58,9 @@
   <div class="wrap">© <span id="year"></span> KAD SERVICE · Cours d'anglais à Mulhouse · <a href="rendez-vous.html">Prendre rendez-vous</a> · <a href="contact.html">Contact</a></div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script src="script.js"></script>
+<script src="cms.js"></script>
 </body>
 </html>

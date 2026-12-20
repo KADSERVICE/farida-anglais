@@ -30,28 +30,28 @@
 <section class="page-top" id="financement">
   <div class="wrap">
     <h2>Financement</h2>
-    <p class="lead">Selon votre situation, votre formation en anglais peut être prise en charge en partie ou en totalité. Contactez-moi : je vous aide à trouver la solution adaptée et à monter le dossier.</p>
+    <p class="lead" data-cms="fin_intro" data-cms-label="Introduction de la page">Selon votre situation, votre formation en anglais peut être prise en charge en partie ou en totalité. Contactez-moi : je vous aide à trouver la solution adaptée et à monter le dossier.</p>
     <div class="grid">
       <div class="card">
         <h3>Particuliers</h3>
-        <ul><li>Paiement à la séance ou au forfait</li><li>Paiement en plusieurs fois possible [ à confirmer ]</li><li>[ Si déclarée en service à la personne : crédit d'impôt et CESU acceptés – à confirmer ]</li></ul>
+        <ul data-cms="fin_particuliers" data-cms-label="Particuliers (une ligne par point)" data-cms-type="list"><li>Paiement à la séance ou au forfait</li><li>Paiement en plusieurs fois possible [ à confirmer ]</li><li>[ Si déclarée en service à la personne : crédit d'impôt et CESU acceptés – à confirmer ]</li></ul>
       </div>
       <div class="card">
         <h3>Compte personnel de formation (CPF)</h3>
-        <span class="badge b-demande">En cours de validation</span>
-        <ul><li>Pour les salariés et indépendants</li><li>Formation préparant à une certification en anglais</li><li>Le financement par le CPF sera disponible dès la fin de la validation. Contactez-moi pour être prévenu(e).</li></ul>
+        <span class="badge b-demande" data-cms="fin_cpf_badge" data-cms-label="CPF – badge (laisser vide pour le retirer)" data-cms-type="badge">En cours de validation</span>
+        <ul data-cms="fin_cpf" data-cms-label="CPF (une ligne par point)" data-cms-type="list"><li>Pour les salariés et indépendants</li><li>Formation préparant à une certification en anglais</li><li>Le financement par le CPF sera disponible dès la fin de la validation. Contactez-moi pour être prévenu(e).</li></ul>
       </div>
       <div class="card">
         <h3>Employeur / OPCO</h3>
-        <ul><li>Prise en charge dans le cadre du plan de développement des compétences de l'entreprise</li><li>Devis et convention de formation fournis sur demande</li></ul>
+        <ul data-cms="fin_opco" data-cms-label="Employeur / OPCO (une ligne par point)" data-cms-type="list"><li>Prise en charge dans le cadre du plan de développement des compétences de l'entreprise</li><li>Devis et convention de formation fournis sur demande</li></ul>
       </div>
       <div class="card">
         <h3>Demandeurs d'emploi (France Travail)</h3>
-        <span class="badge b-demande">En cours de validation</span>
-        <ul><li>Financement par France Travail selon votre projet</li><li>Disponible dès la fin de la validation. Contactez-moi pour être prévenu(e).</li></ul>
+        <span class="badge b-demande" data-cms="fin_ft_badge" data-cms-label="France Travail – badge (laisser vide pour le retirer)" data-cms-type="badge">En cours de validation</span>
+        <ul data-cms="fin_ft" data-cms-label="France Travail (une ligne par point)" data-cms-type="list"><li>Financement par France Travail selon votre projet</li><li>Disponible dès la fin de la validation. Contactez-moi pour être prévenu(e).</li></ul>
       </div>
     </div>
-    <p class="note">[ Farida : garder uniquement les financements auxquels vos formations sont éligibles. ]</p>
+    <p class="note" data-cms="fin_note" data-cms-label="Note en bas de page (laisser vide pour la retirer)" data-cms-type="badge">[ Farida : garder uniquement les financements auxquels vos formations sont éligibles. ]</p>
     <p style="margin-top:28px"><a href="rendez-vous.html" class="btn">Demander un devis ou un rendez-vous</a></p>
   </div>
 </section>
@@ -60,6 +60,9 @@
   <div class="wrap">© <span id="year"></span> KAD SERVICE · Cours d'anglais à Mulhouse · <a href="rendez-vous.html">Prendre rendez-vous</a> · <a href="contact.html">Contact</a></div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script src="script.js"></script>
+<script src="cms.js"></script>
 </body>
 </html>

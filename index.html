@@ -29,9 +29,9 @@
 
 <section class="hero" id="accueil">
   <div class="wrap">
-    <span class="tag">Mulhouse · en présentiel et en ligne</span>
-    <h1>Cours d'anglais<br>avec KAD SERVICE</h1>
-    <p>Des cours adaptés à chaque âge et à chaque objectif : soutien scolaire, préparation aux examens, anglais professionnel ou conversation.</p>
+    <span class="tag" data-cms="accueil_bandeau" data-cms-label="Petit bandeau en haut">Mulhouse · en présentiel et en ligne</span>
+    <h1 data-cms="accueil_titre" data-cms-label="Titre principal">Cours d'anglais<br>avec KAD SERVICE</h1>
+    <p data-cms="accueil_intro" data-cms-label="Phrase d'introduction">Des cours adaptés à chaque âge et à chaque objectif : soutien scolaire, préparation aux examens, anglais professionnel ou conversation.</p>
     <p style="margin-top:28px">
       <a href="rendez-vous.html" class="btn">Prendre rendez-vous</a>
       <a href="cours.html" class="btn ghost">Voir les cours</a>
@@ -43,10 +43,12 @@
   <div class="wrap about">
     <div class="photo">[ Ajouter ici une photo de Farida<br>fichier : photo.jpg ]</div>
     <div>
-      <h2>Bonjour, je suis Farida</h2>
+      <h2 data-cms="accueil_pres_titre" data-cms-label="Titre de la présentation">Bonjour, je suis Farida</h2>
+      <div data-cms="accueil_pres_texte" data-cms-label="Texte de présentation (un paragraphe par ligne)" data-cms-type="paras">
       <p>Professeure d'anglais à Mulhouse, j'accompagne des élèves de tous âges : enfants, collégiens, lycéens, étudiants, adultes et professionnels.</p>
       <p>[ À compléter : diplômes, années d'expérience, séjours à l'étranger, certifications… ]</p>
       <p>Ma méthode : partir des besoins de chacun, faire parler l'élève dès le premier cours et suivre ses progrès avec une évaluation régulière.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -55,6 +57,9 @@
   <div class="wrap">© <span id="year"></span> KAD SERVICE · Cours d'anglais à Mulhouse · <a href="rendez-vous.html">Prendre rendez-vous</a> · <a href="contact.html">Contact</a></div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script src="script.js"></script>
+<script src="cms.js"></script>
 </body>
 </html>
