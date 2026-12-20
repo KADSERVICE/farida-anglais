@@ -154,3 +154,17 @@
 .cal-col.clickable,.cal-cell.clickable{cursor:copy}
 .cal-col.clickable:hover{background-color:#fdf6f3}
 .cal-detail{margin-top:16px;background:var(--cream)}
+
+/* ===== Qualiopi ===== */
+.qq{margin-bottom:18px}
+.notes{display:flex;gap:16px;flex-wrap:wrap}
+.notes label{display:flex;align-items:center;gap:5px;font-weight:400;margin:0;cursor:pointer}
+.notes input{width:auto}
+.recl{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;background:var(--cream)}
+.stat-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;text-align:center}
+.stat .big{font-family:Fraunces,Georgia,serif;font-size:2.4rem;color:var(--accent);line-height:1.1}
+.stat .lbl{color:var(--navy);font-weight:600;margin-top:6px}
+.stat .sub{color:var(--muted);font-size:.85rem}
+.small-link{font-size:.95rem}
+footer a{margin:0 2px}

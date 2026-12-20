@@ -68,9 +68,10 @@ function emargementHtml(eleve, seances) {
   const fait = sum(seances, 'duree');
   return `${docHead('Fiche de suivi de formation – émargement')}
     <p><strong>Élève :</strong> ${esc(eleve.nom)} · <strong>Forfait :</strong> ${eleve.heures_forfait || 0} h · <strong>Réalisé :</strong> ${fait} h</p>
-    <table class="suivi"><thead><tr><th>Date</th><th>Durée</th><th>Contenu</th><th>Signature élève</th></tr></thead><tbody>
-    ${seances.map(s => `<tr><td>${fmtD(s.date)}</td><td>${fmtDur(s.duree)}</td><td>${esc(s.contenu)}</td>
-      <td>${s.signature_eleve ? `<img class="sig-img" src="${s.signature_eleve}" alt="">` : '<span class="muted">non signée</span>'}</td></tr>`).join('')}
+    <table class="suivi"><thead><tr><th>Date</th><th>Période</th><th>Durée</th><th>Contenu</th><th>Signature élève</th><th>Signature formatrice</th></tr></thead><tbody>
+    ${seances.map(s => `<tr><td>${fmtD(s.date)}</td><td>${esc(s.periode || '')}</td><td>${fmtDur(s.duree)}</td><td>${esc(s.contenu)}</td>
+      <td>${s.signature_eleve ? `<img class="sig-img" src="${s.signature_eleve}" alt="">` : '<span class="muted">non signée</span>'}</td>
+      <td>${s.signature_prof ? `<img class="sig-img" src="${s.signature_prof}" alt="">` : ''}</td></tr>`).join('')}
     </tbody></table>`;
 }
 function printHtml(html) {
@@ -81,6 +82,94 @@ function printHtml(html) {
 }
 
 /* =================== ESPACE ÉLÈVE =================== */
+/* ---------- Questionnaires (Qualiopi) ---------- */
+const QUESTIONNAIRES = {
+  positionnement: { titre: 'Test de positionnement et analyse du besoin', questions: [
+    { k: 'objectif', t: 'Quel est votre objectif principal ?', type: 'choix', options: ['Professionnel', 'Examen / certification', 'Études', 'Voyage', 'Personnel'] },
+    { k: 'objectif_detail', t: 'Décrivez vos objectifs : que souhaitez-vous savoir faire en anglais ?', type: 'texte' },
+    { k: 'niveau', t: 'À quel niveau pensez-vous être ?', type: 'choix', options: ['Je ne sais pas', 'A1 – débutant', 'A2 – élémentaire', 'B1 – intermédiaire', 'B2 – intermédiaire avancé', 'C1 – avancé', 'C2 – maîtrise'] },
+    { k: 'co', t: 'Votre aisance en compréhension orale', type: 'note' },
+    { k: 'eo', t: 'Votre aisance en expression orale', type: 'note' },
+    { k: 'ce', t: 'Votre aisance en compréhension écrite', type: 'note' },
+    { k: 'ee', t: 'Votre aisance en expression écrite', type: 'note' },
+    { k: 'experience', t: 'Avez-vous déjà suivi des cours d\'anglais ? Lesquels, quand ?', type: 'texte', facultatif: true },
+    { k: 'dispo', t: 'Vos disponibilités (jours, horaires)', type: 'ligne' },
+    { k: 'format', t: 'Format souhaité', type: 'choix', options: ['Présentiel', 'À distance', 'Les deux'] },
+    { k: 'besoins', t: 'Avez-vous des besoins particuliers (situation de handicap, aménagements) ?', type: 'texte', facultatif: true }] },
+  chaud: { titre: 'Questionnaire de satisfaction – fin de formation', questions: [
+    { k: 'note_globale', t: 'Votre satisfaction globale', type: 'note', champ: 'note' },
+    { k: 'objectifs_atteints', t: 'Avez-vous atteint vos objectifs ?', type: 'note', champ: 'objectifs' },
+    { k: 'pedagogie', t: 'Qualité de la pédagogie', type: 'note' },
+    { k: 'supports', t: 'Qualité des supports', type: 'note' },
+    { k: 'organisation', t: 'Organisation (horaires, lieu, outils)', type: 'note' },
+    { k: 'recommande', t: 'Recommanderiez-vous cette formation ?', type: 'ouinon', champ: 'recommande' },
+    { k: 'points_forts', t: 'Ce que vous avez le plus apprécié', type: 'texte', facultatif: true },
+    { k: 'ameliorations', t: 'Ce qui pourrait être amélioré', type: 'texte', facultatif: true }] },
+  froid: { titre: 'Questionnaire de satisfaction – quelques mois après', questions: [
+    { k: 'note_globale', t: 'Avec le recul, votre satisfaction globale', type: 'note', champ: 'note' },
+    { k: 'utilisation', t: 'Utilisez-vous l\'anglais appris dans votre quotidien ?', type: 'note' },
+    { k: 'objectifs_atteints', t: 'Les acquis de la formation vous sont-ils utiles durablement ?', type: 'note', champ: 'objectifs' },
+    { k: 'recommande', t: 'Recommanderiez-vous cette formation ?', type: 'ouinon', champ: 'recommande' },
+    { k: 'impact', t: 'Qu\'est-ce que la formation a changé pour vous ?', type: 'texte', facultatif: true },
+    { k: 'besoin', t: 'Auriez-vous besoin d\'une formation complémentaire ?', type: 'texte', facultatif: true }] }
+};
+const NOTE_LEGENDE = '1 = pas du tout · 3 = moyennement · 5 = tout à fait';
+function qForm(type) {
+  return QUESTIONNAIRES[type].questions.map((qq, i) => {
+    let input;
+    if (qq.type === 'note') input = `<div class="notes">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="q${i}" value="${n}"> ${n}</label>`).join('')}</div>`;
+    else if (qq.type === 'ouinon') input = `<div class="notes"><label><input type="radio" name="q${i}" value="oui"> Oui</label><label><input type="radio" name="q${i}" value="non"> Non</label></div>`;
+    else if (qq.type === 'choix') input = `<select name="q${i}"><option value="">Choisir…</option>${qq.options.map(o => `<option>${esc(o)}</option>`).join('')}</select>`;
+    else if (qq.type === 'ligne') input = `<input name="q${i}">`;
+    else input = `<textarea name="q${i}"></textarea>`;
+    return `<div class="qq"><label>${i + 1}. ${esc(qq.t)}${qq.facultatif ? ' <span class="muted small">(facultatif)</span>' : ''}</label>${input}</div>`;
+  }).join('') + `<p class="muted small">Notes : ${NOTE_LEGENDE}</p>`;
+}
+function qLire(root, type) {
+  const out = { reponses: {}, note: null, objectifs: null, recommande: null };
+  for (const [i, qq] of QUESTIONNAIRES[type].questions.entries()) {
+    const el = qq.type === 'note' || qq.type === 'ouinon' ? root.querySelector(`[name="q${i}"]:checked`) : root.querySelector(`[name="q${i}"]`);
+    const v = el ? el.value.trim() : '';
+    if (!v && !qq.facultatif) { toast('Merci de répondre à la question ' + (i + 1), true); return null; }
+    out.reponses[qq.k] = qq.type === 'note' && v ? +v : v;
+    if (qq.champ === 'note' && v) out.note = +v;
+    if (qq.champ === 'objectifs' && v) out.objectifs = +v;
+    if (qq.champ === 'recommande' && v) out.recommande = v === 'oui';
+  }
+  return out;
+}
+function qVoir(qst, nom) {
+  const def = QUESTIONNAIRES[qst.type], r = qst.reponses || {};
+  return `${docHead(def.titre)}
+    <p><strong>Stagiaire :</strong> ${esc(nom)} · <strong>Rempli le :</strong> ${qst.rempli_le ? fmtDT(qst.rempli_le) : '—'}</p>
+    <table class="suivi"><tbody>${def.questions.map(qq => `<tr><td style="width:55%"><strong>${esc(qq.t)}</strong></td>
+      <td>${qq.type === 'note' && r[qq.k] ? r[qq.k] + ' / 5' : esc(r[qq.k] ?? '—').replace(/\n/g, '<br>')}</td></tr>`).join('')}</tbody></table>`;
+}
+function docsListe(docs, prof) {
+  if (!docs.length) return '<p class="muted">Aucun document pour le moment.</p>';
+  const cats = [...new Set(docs.map(d => d.categorie || 'Autres'))];
+  return cats.map(c => `<h4 style="margin:16px 0 6px;color:var(--navy)">${esc(c)}</h4><ul class="list">${docs.filter(d => (d.categorie || 'Autres') === c).map(d => `
+    <li><a href="${esc(d.url)}" target="_blank" rel="noopener">📄 ${esc(d.titre)}</a>
+      <span>${prof ? `<span class="badge ${d.visibilite === 'public' ? 'b-libre' : 'b-confirme'}">${d.visibilite === 'public' ? 'Public' : 'Élèves seulement'}</span> <button class="btn light small" data-deldoc="${d.id}">Supprimer</button>` : ''}</span></li>`).join('')}</ul>`).join('');
+}
+const Q_LABEL = { positionnement: 'Positionnement', chaud: 'Satisfaction à chaud', froid: 'Satisfaction à froid' };
+
+function attestationHtml(el, seances, f, nda) {
+  const dates = seances.map(s => s.date).sort();
+  return `${docHead('Attestation de fin de formation')}
+    <div style="font-size:1.05rem;line-height:1.8">
+    <p>Je soussignée <strong>Farida Kaddour</strong>, représentant KAD SERVICE${nda ? ' (' + esc(nda) + ')' : ''}, atteste que :</p>
+    <p style="font-size:1.2rem"><strong>${esc(el.nom)}</strong></p>
+    <p>a suivi la formation <strong>« ${esc(f.intitule)} »</strong>
+      ${dates.length ? `du <strong>${fmtD(dates[0])}</strong> au <strong>${fmtD(dates[dates.length - 1])}</strong>` : ''},
+      pour une durée totale de <strong>${fmtDur(sum(seances, 'duree'))}</strong> (présence attestée par les feuilles d'émargement).</p>
+    <p><strong>Objectifs de la formation :</strong><br>${esc(f.objectifs).replace(/\n/g, '<br>')}</p>
+    <p><strong>Résultats de l'évaluation des acquis :</strong> ${esc(f.resultat)}${f.niveau ? ` · <strong>Niveau atteint :</strong> ${esc(f.niveau)}` : ''}</p>
+    <p>Fait à Mulhouse, le ${new Date().toLocaleDateString('fr-FR')}.</p>
+    <p><strong>Signature de la formatrice :</strong><br>${f.signature ? `<img class="sig-img" style="max-height:90px" src="${f.signature}" alt="">` : ''}</p>
+    </div>`;
+}
+
 /* ---------- Calendrier commun (prof et élève) ---------- */
 const fmtLong = d => new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const pad = n => String(n).padStart(2, '0');
@@ -202,7 +291,8 @@ const Eleve = {
     if (!state.me) { app.innerHTML = `<div class="tool"><p>Votre compte n'est pas encore relié à une fiche élève. Contactez Farida.</p></div>`; return; }
     tabs(`Bonjour ${esc(state.me.nom)}`, [
       ['Calendrier', Eleve.calendrier], ['Mes réservations', Eleve.reserver], ['Émargement', Eleve.emargement],
-      ['Mes évaluations', Eleve.evaluations], ['Mon suivi', Eleve.suivi]]);
+      ['Mes évaluations', Eleve.evaluations], ['Questionnaires', Eleve.questionnaires], ['Mon suivi', Eleve.suivi],
+      ['Documents', Eleve.documents], ['Réclamation', Eleve.reclamation]]);
   },
 
   async calendrier(p) {
@@ -317,6 +407,46 @@ const Eleve = {
     });
   },
 
+  async questionnaires(p) {
+    const qs = await q(sb.from('questionnaires').select('*').order('envoye_le', { ascending: false }));
+    const afaire = qs.filter(x => !x.rempli_le), faits = qs.filter(x => x.rempli_le);
+    p.innerHTML = `<div class="tool"><h3>À remplir (${afaire.length})</h3>
+        ${afaire.length ? `<ul class="list">${afaire.map(x => `<li><span><strong>${QUESTIONNAIRES[x.type].titre}</strong><br><span class="muted small">Envoyé le ${fmtD(x.envoye_le)}</span></span>
+          <button class="btn small" data-rep="${x.id}">Répondre</button></li>`).join('')}</ul>` : '<p class="muted">Aucun questionnaire à remplir. Merci !</p>'}
+      </div>
+      ${faits.length ? `<div class="tool" style="margin-top:20px"><h3>Déjà remplis</h3><ul class="list">${faits.map(x => `<li><span>${QUESTIONNAIRES[x.type].titre}</span><span class="muted small">le ${fmtD(x.rempli_le)}</span></li>`).join('')}</ul></div>` : ''}
+      <div id="qView"></div>`;
+    p.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => {
+      const x = qs.find(y => y.id === b.dataset.rep), v = p.querySelector('#qView');
+      v.innerHTML = `<div class="tool" style="margin-top:20px"><h3>${QUESTIONNAIRES[x.type].titre}</h3>${qForm(x.type)}
+        <button class="btn" data-send>Envoyer mes réponses</button></div>`;
+      v.querySelector('[data-send]').onclick = async () => {
+        const r = qLire(v, x.type); if (!r) return;
+        await q(sb.rpc('repondre_questionnaire', { p_id: x.id, p_reponses: r.reponses, p_note: r.note, p_objectifs: r.objectifs, p_recommande: r.recommande }));
+        toast('Merci pour vos réponses !'); Eleve.questionnaires(p);
+      };
+      v.scrollIntoView({ behavior: 'smooth' });
+    });
+  },
+
+  async documents(p) {
+    const docs = await q(sb.from('documents').select('*').order('categorie').order('titre'));
+    p.innerHTML = `<div class="tool"><h3>Documents</h3>${docsListe(docs)}</div>`;
+  },
+
+  async reclamation(p) {
+    p.innerHTML = `<div class="tool"><h3>Faire une réclamation</h3>
+      <p class="muted">Un problème, une insatisfaction ? Décrivez-le ici : votre réclamation sera étudiée et vous recevrez une réponse.</p>
+      <div style="margin-bottom:14px"><label>Objet</label><input name="objet" placeholder="Ex. : horaires, contenu, organisation…"></div>
+      <div style="margin-bottom:14px"><label>Votre message</label><textarea name="message" rows="5"></textarea></div>
+      <button class="btn" data-send>Envoyer</button></div>`;
+    p.querySelector('[data-send]').onclick = async () => {
+      const objet = p.querySelector('[name=objet]').value, message = p.querySelector('[name=message]').value;
+      await q(sb.rpc('deposer_reclamation', { p_nom: state.me.nom, p_email: state.me.email, p_objet: objet, p_message: message }));
+      toast('Réclamation envoyée'); p.querySelector('[name=objet]').value = ''; p.querySelector('[name=message]').value = '';
+    };
+  },
+
   async suivi(p) {
     const seances = await q(sb.from('seances').select('*').order('date'));
     const fait = sum(seances, 'duree'), forfait = parseFloat(state.me.heures_forfait) || 0;
@@ -343,7 +473,8 @@ const Prof = {
   init() {
     tabs('Espace professeure', [
       ['Calendrier', Prof.calendrier], ['Créneaux & réservations', Prof.creneaux], ['Élèves', Prof.eleves],
-      ['Séances & émargement', Prof.seances], ['Évaluations', Prof.evaluations], ['Contenu du site', Prof.contenu]]);
+      ['Séances & émargement', Prof.seances], ['Évaluations', Prof.evaluations], ['Questionnaires', Prof.questionnaires],
+      ['Réclamations', Prof.reclamations], ['Documents', Prof.documents], ['Contenu du site', Prof.contenu]]);
   },
 
   async calendrier(p) {
@@ -385,9 +516,105 @@ const Prof = {
     });
   },
 
+  async questionnaires(p) {
+    const [eleves, qs] = await Promise.all([elevesList(), q(sb.from('questionnaires').select('*').order('envoye_le', { ascending: false }))]);
+    const nom = id => (eleves.find(e => e.id === id) || {}).nom || '—';
+    const chauds = qs.filter(x => x.type === 'chaud' && x.rempli_le && x.note_globale);
+    const moy = chauds.length ? (chauds.reduce((s, x) => s + x.note_globale, 0) / chauds.length).toFixed(1) : '—';
+    p.innerHTML = `
+      <div class="grid">
+        <div class="card"><h3>Satisfaction moyenne</h3><div class="price">${moy}${chauds.length ? ' / 5' : ''}</div><p class="muted small">${chauds.length} réponse(s) à chaud · <a href="resultats.html" target="_blank">voir la page Résultats</a></p></div>
+        <div class="card"><h3>En attente de réponse</h3><div class="price">${qs.filter(x => !x.rempli_le).length}</div></div>
+      </div>
+      <div class="tool" style="margin-top:20px"><h3>Envoyer un questionnaire</h3>
+        <div class="row"><div><label>Élève</label>${eleveSelect(eleves, state.sel)}</div>
+          <div><label>Questionnaire</label><select name="qtype">${Object.entries(Q_LABEL).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div></div>
+        <button class="btn" data-envoyer>Envoyer à l'élève</button>
+        <p class="note">L'élève le retrouve dans son espace, onglet « Questionnaires ».</p>
+      </div>
+      <div class="tool" style="margin-top:20px"><h3>Tous les questionnaires</h3>
+        ${qs.length ? `<table class="suivi"><thead><tr><th>Élève</th><th>Questionnaire</th><th>Envoyé</th><th>Statut</th><th></th></tr></thead><tbody>
+        ${qs.map(x => `<tr><td>${esc(nom(x.eleve_id))}</td><td>${Q_LABEL[x.type]}</td><td>${fmtD(x.envoye_le)}</td>
+          <td>${x.rempli_le ? `<span class="badge b-libre">Rempli${x.note_globale ? ' · ' + x.note_globale + '/5' : ''}</span>` : '<span class="badge b-demande">En attente</span>'}</td>
+          <td>${x.rempli_le ? `<button class="btn light small" data-voir="${x.id}">Voir / PDF</button>` : ''} <button class="x" data-del="${x.id}" title="Supprimer">✕</button></td></tr>`).join('')}
+        </tbody></table>` : '<p class="muted">Aucun questionnaire envoyé.</p>'}
+      </div>`;
+    p.querySelector('[data-envoyer]').onclick = async () => {
+      const id = p.querySelector('[data-eleve]').value, type = p.querySelector('[name=qtype]').value;
+      if (!id) return toast('Choisissez un élève', true);
+      state.sel = id;
+      await q(sb.from('questionnaires').insert({ eleve_id: id, type }));
+      toast('Questionnaire envoyé'); Prof.questionnaires(p);
+    };
+    p.querySelectorAll('[data-voir]').forEach(b => b.onclick = () => { const x = qs.find(y => y.id === b.dataset.voir); printHtml(qVoir(x, nom(x.eleve_id))); });
+    p.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+      if (!confirm('Supprimer ce questionnaire ?')) return;
+      await q(sb.from('questionnaires').delete().eq('id', b.dataset.del)); Prof.questionnaires(p);
+    });
+  },
+
+  async reclamations(p) {
+    const rs = await q(sb.from('reclamations').select('*').order('created_at', { ascending: false }));
+    const ST = { recue: 'Reçue', en_cours: 'En cours de traitement', traitee: 'Traitée' };
+    const cls = { recue: 'b-demande', en_cours: 'b-confirme', traitee: 'b-libre' };
+    p.innerHTML = `<div class="tool"><h3>Réclamations (${rs.length})</h3>
+      <p class="muted small" style="margin-top:0">Les réclamations arrivent depuis la page publique « Réclamation » et depuis l'espace élève. Notez pour chacune la réponse apportée et les actions menées : c'est la preuve demandée par Qualiopi.</p>
+      ${rs.length ? rs.map(r => `<div class="recl" data-id="${r.id}">
+        <div class="recl-head"><strong>${esc(r.objet || 'Sans objet')}</strong> <span class="badge ${cls[r.statut]}">${ST[r.statut]}</span>
+          <span class="muted small">· ${fmtDT(r.created_at)} · ${esc(r.nom || '')} ${r.email ? '&lt;' + esc(r.email) + '&gt;' : ''}</span></div>
+        <p style="white-space:pre-wrap;margin:8px 0">${esc(r.message)}</p>
+        <div class="row"><div><label>Statut</label><select name="statut">${Object.entries(ST).map(([k, l]) => `<option value="${k}" ${r.statut === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+        <label>Réponse apportée et actions menées</label><textarea name="traitement">${esc(r.traitement || '')}</textarea>
+        <div class="actions"><button class="btn small" data-save>Enregistrer</button>${r.traite_le ? `<span class="muted small">Traitée le ${fmtD(r.traite_le)}</span>` : ''}</div>
+      </div>`).join('') : '<p class="muted">Aucune réclamation. 👍</p>'}
+    </div>`;
+    p.querySelectorAll('.recl').forEach(box => box.querySelector('[data-save]').onclick = async () => {
+      const statut = box.querySelector('[name=statut]').value;
+      await q(sb.from('reclamations').update({ statut, traitement: box.querySelector('[name=traitement]').value,
+        traite_le: statut === 'traitee' ? new Date().toISOString() : null }).eq('id', box.dataset.id));
+      toast('Réclamation mise à jour'); Prof.reclamations(p);
+    });
+  },
+
+  async documents(p) {
+    const docs = await q(sb.from('documents').select('*').order('categorie').order('titre'));
+    p.innerHTML = `<form id="docForm"><h3>Déposer un document</h3>
+        <div class="row">
+          <div><label>Fichier (PDF de préférence, 10 Mo max.)</label><input type="file" name="fichier" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"></div>
+          <div><label>Titre affiché</label><input name="titre" required placeholder="Ex. : Conditions générales de vente"></div>
+          <div><label>Catégorie</label><select name="categorie"><option>Programmes de formation</option><option>Conditions générales de vente</option><option>Règlement intérieur</option><option>Livret d'accueil</option><option>Autres</option></select></div>
+          <div><label>Visible par</label><select name="visibilite"><option value="public">Tout le monde (page Documents)</option><option value="eleves">Élèves connectés seulement</option></select></div>
+        </div>
+        <button class="btn">Déposer</button>
+      </form>
+      <div class="tool" style="margin-top:20px"><h3>Documents en ligne (${docs.length})</h3>${docsListe(docs, true)}</div>`;
+    p.querySelector('#docForm').onsubmit = async e => {
+      e.preventDefault();
+      const f = e.target, file = f.fichier.files[0];
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) return toast('Fichier trop lourd (10 Mo maximum)', true);
+      const nomFichier = file.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '-');
+      const chemin = Date.now() + '-' + nomFichier;
+      const btn = f.querySelector('button'); btn.disabled = true; btn.textContent = 'Envoi…';
+      try {
+        await q(sb.storage.from('documents').upload(chemin, file, { contentType: file.type || 'application/octet-stream' }));
+        const url = sb.storage.from('documents').getPublicUrl(chemin).data.publicUrl;
+        await q(sb.from('documents').insert({ titre: f.titre.value, categorie: f.categorie.value, visibilite: f.visibilite.value, chemin, url }));
+        toast('Document déposé'); Prof.documents(p);
+      } catch (err) { btn.disabled = false; btn.textContent = 'Déposer'; }
+    };
+    p.querySelectorAll('[data-deldoc]').forEach(b => b.onclick = async () => {
+      const d = docs.find(x => x.id === b.dataset.deldoc);
+      if (!confirm(`Supprimer « ${d.titre} » ?`)) return;
+      await sb.storage.from('documents').remove([d.chemin]);
+      await q(sb.from('documents').delete().eq('id', d.id)); toast('Document supprimé'); Prof.documents(p);
+    });
+  },
+
   async contenu(p) {
     const PAGES = [['index.html', 'Accueil'], ['cours.html', 'Formations et tarifs'], ['financement.html', 'Financement'],
-      ['accessibilite.html', 'Accessibilité'], ['contact.html', 'Contact'], ['rendez-vous.html', 'Rendez-vous'], ['coord', 'Coordonnées']];
+      ['accessibilite.html', 'Accessibilité'], ['contact.html', 'Contact'], ['rendez-vous.html', 'Rendez-vous'], ['resultats.html', 'Résultats'],
+      ['documents.html', 'Documents'], ['reclamation.html', 'Réclamation'], ['mentions-legales.html', 'Mentions légales'], ['coord', 'Coordonnées']];
     const rows = await q(sb.from('contenu').select('cle, valeur'));
     const map = Object.fromEntries(rows.map(r => [r.cle, r.valeur]));
     p.innerHTML = `<div class="tool">
@@ -491,9 +718,10 @@ const Prof = {
         <p class="note">L'élève va ensuite sur la page « Espace élève », onglet « Première connexion », avec cette adresse e-mail.</p>
       </form>
       <div class="tool" style="margin-top:20px"><h3>Mes élèves (${eleves.length})</h3>
-        ${eleves.length ? `<table class="suivi"><thead><tr><th>Nom</th><th>E-mail</th><th>Profil</th><th>Heures</th><th></th></tr></thead><tbody>
+        ${eleves.length ? `<table class="suivi"><thead><tr><th>Nom</th><th>E-mail</th><th>Profil</th><th>Heures</th><th>Formation</th><th></th></tr></thead><tbody>
         ${eleves.map(e => `<tr><td>${esc(e.nom)}</td><td>${esc(e.email)}</td><td>${esc(e.profil)}</td>
           <td>${fait(e.id)} / ${e.heures_forfait || 0} h</td>
+          <td><select data-statut="${e.id}" style="padding:6px">${[['en_cours', 'En cours'], ['termine', 'Terminée'], ['abandon', 'Abandon']].map(([v, l]) => `<option value="${v}" ${(e.statut_formation || 'en_cours') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
           <td><button class="btn light small" data-forfait="${e.id}">Forfait</button> <button class="btn light small" data-del="${e.id}">Supprimer</button></td></tr>`).join('')}
         </tbody></table>` : '<p class="muted">Aucun élève pour le moment.</p>'}</div>`;
     p.querySelector('#elForm').onsubmit = async e => {
@@ -503,6 +731,10 @@ const Prof = {
       await q(sb.from('eleves').insert(f));
       toast(f.nom + ' est ajouté(e)'); Prof.eleves(p);
     };
+    p.querySelectorAll('[data-statut]').forEach(s => s.onchange = async () => {
+      await q(sb.from('eleves').update({ statut_formation: s.value }).eq('id', s.dataset.statut));
+      toast('Statut de formation mis à jour');
+    });
     p.querySelectorAll('[data-forfait]').forEach(b => b.onclick = async () => {
       const el = eleves.find(e => e.id === b.dataset.forfait);
       const v = prompt('Nombre d\'heures du forfait de ' + el.nom, el.heures_forfait);
@@ -530,22 +762,27 @@ const Prof = {
           <div class="row">
             <div><label>Date</label><input type="date" name="date" value="${today()}" required></div>
             <div><label>Durée</label>${dureeSelect()}</div>
+            <div><label>Période</label><select name="periode"><option value="">—</option><option>Matin</option><option>Après-midi</option><option>Journée</option></select></div>
           </div>
           <div style="margin-bottom:16px"><label>Contenu de la séance</label><textarea name="contenu"></textarea></div>
+          <div style="margin-bottom:16px;max-width:420px"><label>Ma signature (formatrice)</label>${sigBox()}</div>
           <button class="btn">Enregistrer</button>
         </form>
         <div class="tool" style="margin-top:20px"><h3>Séances de ${esc(el.nom)} · ${sum(seances, 'duree')} / ${el.heures_forfait || 0} h</h3>
-          ${seances.length ? `<table class="suivi"><thead><tr><th>Date</th><th>Durée</th><th>Contenu</th><th>Signature</th><th></th></tr></thead><tbody>
-          ${seances.map(s => `<tr><td>${fmtD(s.date)}</td><td>${fmtDur(s.duree)}</td><td>${esc(s.contenu)}</td>
+          ${seances.length ? `<table class="suivi"><thead><tr><th>Date</th><th>Période</th><th>Durée</th><th>Contenu</th><th>Signature élève</th><th></th></tr></thead><tbody>
+          ${seances.map(s => `<tr><td>${fmtD(s.date)}</td><td>${esc(s.periode || '')}</td><td>${fmtDur(s.duree)}</td><td>${esc(s.contenu)}</td>
             <td>${s.signature_eleve ? `<img class="sig-img" src="${s.signature_eleve}" alt="">` : '<span class="badge b-demande">En attente</span>'}</td>
             <td><button class="x" data-del="${s.id}" title="Supprimer">✕</button></td></tr>`).join('')}</tbody></table>`
             : '<p class="muted">Aucune séance.</p>'}
-          <div class="actions"><button class="btn" data-pdf>Fiche d'émargement (PDF)</button></div>
-        </div>`;
+          <div class="actions"><button class="btn" data-pdf>Fiche d'émargement (PDF)</button> <button class="btn light" data-att>Attestation de fin de formation</button></div>
+        </div>
+        <div id="attView"></div>`;
+      bindSignatures(v);
       v.querySelector('#seForm').onsubmit = async e => {
         e.preventDefault();
         const f = Object.fromEntries(new FormData(e.target));
-        await q(sb.from('seances').insert({ eleve_id: el.id, date: f.date, duree: parseFloat(f.duree) || 1, contenu: f.contenu }));
+        await q(sb.from('seances').insert({ eleve_id: el.id, date: f.date, duree: parseFloat(f.duree) || 1, contenu: f.contenu,
+          periode: f.periode || null, signature_prof: sigData(e.target.querySelector('.sig-box')) }));
         toast('Séance enregistrée'); load();
       };
       v.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
@@ -553,6 +790,25 @@ const Prof = {
         await q(sb.from('seances').delete().eq('id', b.dataset.del)); load();
       });
       v.querySelector('[data-pdf]').onclick = () => printHtml(emargementHtml(el, seances));
+      v.querySelector('[data-att]').onclick = async () => {
+        const [evs, nd] = await Promise.all([
+          q(sb.from('evaluations').select('niveau, date').eq('eleve_id', el.id).order('date', { ascending: false })),
+          sb.from('contenu').select('valeur').eq('cle', 'ml_nda').then(r => (r.data && r.data[0] && r.data[0].valeur) || '')]);
+        const a = v.querySelector('#attView');
+        a.innerHTML = `<div class="tool" style="margin-top:20px"><h3>Attestation de fin de formation</h3>
+          <div class="row"><div><label>Intitulé de la formation</label><input name="intitule" value="Anglais général"></div>
+            <div><label>Niveau atteint</label><input name="niveau" value="${esc(evs[0] ? evs[0].niveau : '')}"></div>
+            <div><label>Résultat</label><select name="resultat"><option>Objectifs atteints</option><option>Objectifs partiellement atteints</option><option>Objectifs non atteints</option></select></div></div>
+          <div style="margin-bottom:14px"><label>Objectifs de la formation</label><textarea name="objectifs">Progresser à l'oral et à l'écrit en anglais.</textarea></div>
+          <div style="max-width:420px"><label>Ma signature</label>${sigBox()}</div>
+          <div class="actions"><button class="btn" data-gen>Générer l'attestation (PDF)</button></div></div>`;
+        bindSignatures(a);
+        a.querySelector('[data-gen]').onclick = () => {
+          const g = n => a.querySelector(`[name="${n}"]`).value;
+          printHtml(attestationHtml(el, seances, { intitule: g('intitule'), niveau: g('niveau'), resultat: g('resultat'), objectifs: g('objectifs'), signature: sigData(a.querySelector('.sig-box')) }, nd));
+        };
+        a.scrollIntoView({ behavior: 'smooth' });
+      };
     };
     sel.onchange = load; load();
   },

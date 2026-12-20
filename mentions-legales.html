@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mentions légales – KAD SERVICE</title>
+<meta name="description" content="Cours d'anglais à Mulhouse pour enfants, collégiens, lycéens, étudiants, adultes et professionnels. KAD SERVICE, cours et formations en anglais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="index.html" class="logo">KAD SERVICE<span>.</span></a>
+    <button class="burger" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
+    <nav>
+      <ul id="menu">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="cours.html">Formations et tarifs</a></li>
+        <li><a href="financement.html">Financement</a></li>
+        <li><a href="accessibilite.html">Accessibilité</a></li>
+        <li><a href="connexion.html" class="btn nav-btn" style="color:#fff">Connexion</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-top" id="mentions">
+  <div class="wrap" style="max-width:860px">
+    <h2>Mentions légales</h2>
+    <div class="tool">
+      <h3>Éditeur du site</h3>
+      <div data-cms="ml_editeur" data-cms-label="Éditeur du site (une ligne par information)" data-cms-type="paras">
+        <p>KAD SERVICE</p><p>[ Forme juridique, ex. entreprise individuelle ]</p><p>SIRET : [ à compléter ]</p>
+        <p>Adresse : [ à compléter ], Mulhouse</p><p>E-mail : [ à compléter ] – Téléphone : [ à compléter ]</p>
+      </div>
+      <p data-cms="ml_nda" data-cms-label="Numéro de déclaration d'activité (NDA)">Déclaration d'activité enregistrée sous le numéro [ à compléter ] auprès du préfet de région Grand Est. Cet enregistrement ne vaut pas agrément de l'État.</p>
+      <p>Directrice de la publication : <span data-cms="ml_directeur" data-cms-label="Directrice de la publication">Farida Kaddour</span></p>
+      <h3 style="margin-top:24px">Hébergement</h3>
+      <div data-cms="ml_hebergeur" data-cms-label="Hébergement (un paragraphe par ligne)" data-cms-type="paras">
+        <p>Site hébergé par GitHub Inc. (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+        <p>Les données des espaces élève et professeure sont hébergées par Supabase Inc. [ à vérifier : région de serveur choisie lors de la création du projet ].</p>
+      </div>
+    </div>
+    <div class="tool" style="margin-top:20px">
+      <h2 style="font-size:1.6rem">Politique de confidentialité</h2>
+      <h3>Données collectées et finalités</h3>
+      <div data-cms="ml_donnees" data-cms-label="Données collectées (un paragraphe par ligne)" data-cms-type="paras">
+        <p>Nous collectons uniquement les données nécessaires à l'organisation et au suivi des formations : nom, adresse e-mail, réservations de cours, feuilles d'émargement signées, évaluations, questionnaires de positionnement et de satisfaction, réclamations.</p>
+        <p>Ces données servent à gérer les inscriptions, les cours et le suivi pédagogique, et à respecter nos obligations d'organisme de formation (dont la certification qualité Qualiopi).</p>
+        <p>Elles ne sont ni vendues ni cédées à des tiers. Les indicateurs publiés sur la page Résultats sont des chiffres globaux, sans aucun nom.</p>
+      </div>
+      <h3>Durée de conservation</h3>
+      <p data-cms="ml_conservation" data-cms-label="Durée de conservation">[ à compléter, ex. : pendant la durée de la formation puis 6 ans pour les documents justificatifs ]</p>
+      <h3>Vos droits</h3>
+      <div data-cms="ml_droits" data-cms-label="Vos droits (un paragraphe par ligne)" data-cms-type="paras">
+        <p>Conformément au Règlement général sur la protection des données (RGPD), vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation et d'opposition sur vos données.</p>
+        <p>Pour exercer ces droits, écrivez-nous à l'adresse indiquée ci-dessus. Vous pouvez également adresser une réclamation à la CNIL (cnil.fr).</p>
+      </div>
+      <h3>Cookies</h3>
+      <p data-cms="ml_cookies" data-cms-label="Cookies">Ce site n'utilise aucun cookie publicitaire ni de mesure d'audience. Seules les informations techniques nécessaires à la connexion à votre espace sont enregistrées dans votre navigateur.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© <span id="year"></span> KAD SERVICE · Cours d'anglais à Mulhouse<br><a href="rendez-vous.html">Prendre rendez-vous</a> · <a href="contact.html">Contact</a> · <a href="resultats.html">Nos résultats</a> · <a href="documents.html">Documents</a> · <a href="reclamation.html">Réclamation</a> · <a href="mentions-legales.html">Mentions légales</a></div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="script.js"></script>
+<script src="cms.js?v=2"></script>
+<script src="public.js?v=1"></script>
+</body>
+</html>

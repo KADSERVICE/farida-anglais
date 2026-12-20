@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Résultats – KAD SERVICE</title>
+<meta name="description" content="Cours d'anglais à Mulhouse pour enfants, collégiens, lycéens, étudiants, adultes et professionnels. KAD SERVICE, cours et formations en anglais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="index.html" class="logo">KAD SERVICE<span>.</span></a>
+    <button class="burger" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
+    <nav>
+      <ul id="menu">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="cours.html">Formations et tarifs</a></li>
+        <li><a href="financement.html">Financement</a></li>
+        <li><a href="accessibilite.html">Accessibilité</a></li>
+        <li><a href="connexion.html" class="btn nav-btn" style="color:#fff">Connexion</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-top" id="resultats">
+  <div class="wrap">
+    <h2>Nos résultats</h2>
+    <p class="lead" data-cms="res_intro" data-cms-label="Introduction">Conformément à notre démarche qualité, nous publions les indicateurs de résultats de nos formations. Ils sont calculés automatiquement à partir des questionnaires remplis par nos stagiaires.</p>
+    <div id="stats"><p class="muted">Chargement des résultats…</p></div>
+    <div class="tool" style="margin-top:24px">
+      <h3>Méthode de calcul</h3>
+      <div data-cms="res_methode" data-cms-label="Méthode de calcul (un paragraphe par ligne)" data-cms-type="paras">
+        <p>Taux de satisfaction : moyenne des notes de « satisfaction globale » (de 1 à 5) données dans les questionnaires de fin de formation.</p>
+        <p>Objectifs atteints : part des stagiaires ayant répondu 4 ou 5 sur 5 à la question « Avez-vous atteint vos objectifs ? ».</p>
+        <p>Recommandation : part des stagiaires qui recommanderaient la formation.</p>
+        <p>Taux d'abandon : stagiaires ayant abandonné, rapportés au nombre de stagiaires ayant terminé ou abandonné leur formation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© <span id="year"></span> KAD SERVICE · Cours d'anglais à Mulhouse<br><a href="rendez-vous.html">Prendre rendez-vous</a> · <a href="contact.html">Contact</a> · <a href="resultats.html">Nos résultats</a> · <a href="documents.html">Documents</a> · <a href="reclamation.html">Réclamation</a> · <a href="mentions-legales.html">Mentions légales</a></div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="script.js"></script>
+<script src="cms.js?v=2"></script>
+<script src="public.js?v=1"></script>
+</body>
+</html>

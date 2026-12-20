@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réclamation – KAD SERVICE</title>
+<meta name="description" content="Cours d'anglais à Mulhouse pour enfants, collégiens, lycéens, étudiants, adultes et professionnels. KAD SERVICE, cours et formations en anglais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="index.html" class="logo">KAD SERVICE<span>.</span></a>
+    <button class="burger" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
+    <nav>
+      <ul id="menu">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="cours.html">Formations et tarifs</a></li>
+        <li><a href="financement.html">Financement</a></li>
+        <li><a href="accessibilite.html">Accessibilité</a></li>
+        <li><a href="connexion.html" class="btn nav-btn" style="color:#fff">Connexion</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="page-top" id="reclamation">
+  <div class="wrap">
+    <h2>Réclamation</h2>
+    <p class="lead" data-cms="rec_intro" data-cms-label="Introduction">Vous êtes stagiaire, entreprise, financeur ou partenaire et vous souhaitez nous faire part d'une insatisfaction ? Remplissez ce formulaire : votre réclamation sera étudiée et nous vous répondrons sous 15 jours.</p>
+    <form id="reclForm">
+      <div class="row">
+        <div><label>Nom et prénom *</label><input name="nom" required maxlength="200"></div>
+        <div><label>E-mail *</label><input name="email" type="email" required maxlength="200"></div>
+      </div>
+      <div style="margin-bottom:16px"><label>Objet</label><input name="objet" maxlength="300"></div>
+      <div style="margin-bottom:16px"><label>Votre réclamation *</label><textarea name="message" required maxlength="5000" rows="6"></textarea></div>
+      <button class="btn" type="submit">Envoyer ma réclamation</button>
+      <p id="reclMsg" style="margin-top:14px"></p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© <span id="year"></span> KAD SERVICE · Cours d'anglais à Mulhouse<br><a href="rendez-vous.html">Prendre rendez-vous</a> · <a href="contact.html">Contact</a> · <a href="resultats.html">Nos résultats</a> · <a href="documents.html">Documents</a> · <a href="reclamation.html">Réclamation</a> · <a href="mentions-legales.html">Mentions légales</a></div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="script.js"></script>
+<script src="cms.js?v=2"></script>
+<script src="public.js?v=1"></script>
+</body>
+</html>
