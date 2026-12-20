@@ -296,3 +296,21 @@ footer{background:var(--ink);color:#aeb6cf;text-align:left;padding:44px 0}
 #app > .tabs{flex-wrap:wrap;overflow:visible}
 #app > .tabs .tab{padding:11px 9px;font-size:.9rem}
 #app > .tabs .tab{padding:11px 8px;font-size:.88rem}
+
+/* ===== Application installable ===== */
+.install-btn{background:var(--yellow);color:var(--ink);border:0;border-radius:8px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
+.install-card{margin-top:20px;border-left:5px solid var(--yellow)}
+.install-help{position:fixed;inset:0;background:rgba(27,35,64,.55);display:flex;align-items:flex-end;justify-content:center;z-index:200;padding:16px}
+.install-help-card{background:#fff;border-radius:14px;padding:22px;max-width:440px;width:100%}
+.install-help-card ol{padding-left:20px;margin:12px 0}
+/* En mode application : marges pour l'encoche et la barre du téléphone */
+.app-mode header.nav{padding-top:env(safe-area-inset-top)}
+.app-mode body{padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:700px){
+  #app > .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #app > .tabs .tab{white-space:nowrap}
+  .page-top{padding-top:36px}
+  section{padding:48px 0}
+  .tool,form{padding:20px}
+}
+@media(max-width:900px){header.nav .wrap{justify-content:flex-start}.burger{margin-left:auto}}

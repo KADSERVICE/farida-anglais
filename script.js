@@ -102,3 +102,29 @@ function resetPart(id){
 /* Lien actif dans le menu */
 const page = location.pathname.split('/').pop() || 'index.html';
 document.querySelectorAll('nav a').forEach(a => { if (a.getAttribute('href') === page) a.classList.add('active'); });
+
+/* ===== Application installable (PWA) ===== */
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+(function () {
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (standalone) { document.documentElement.classList.add('app-mode'); return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let promptEvt = null;
+  const show = () => document.querySelectorAll('[data-install], [data-install-card]').forEach(el => el.hidden = false);
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptEvt = e; show(); });
+  window.addEventListener('appinstalled', () => document.querySelectorAll('[data-install], [data-install-card]').forEach(el => el.hidden = true));
+  if (ios) document.addEventListener('DOMContentLoaded', show);
+  document.addEventListener('click', async e => {
+    if (!e.target.closest('[data-install]')) return;
+    if (promptEvt) { promptEvt.prompt(); await promptEvt.userChoice; promptEvt = null; return; }
+    const box = document.createElement('div');
+    box.className = 'install-help';
+    box.innerHTML = `<div class="install-help-card" role="dialog" aria-label="Installer l'application">
+      <strong>Installer sur ${ios ? 'iPhone / iPad' : 'votre appareil'}</strong>
+      ${ios ? `<ol><li>Ouvrez ce site dans <b>Safari</b>.</li><li>Appuyez sur le bouton <b>Partager</b> (carré avec une flèche ⬆️).</li><li>Choisissez <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.</li></ol>`
+            : `<p>Dans le menu du navigateur (⋮), choisissez <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.</p>`}
+      <button type="button" class="btn small">J'ai compris</button></div>`;
+    box.addEventListener('click', ev => { if (ev.target === box || ev.target.tagName === 'BUTTON') box.remove(); });
+    document.body.appendChild(box);
+  });
+})();
