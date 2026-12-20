@@ -40,11 +40,16 @@ const CMS = {
   async load() {
     if (typeof supabase === 'undefined' || typeof SUPABASE_URL === 'undefined') return;
     try {
-      const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+      const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      /* Déjà connecté : le bouton « Connexion » devient « Mon espace » */
+      client.auth.getSession().then(({ data }) => {
+        if (!data.session) return;
+        document.querySelectorAll('a[href="connexion.html"].nav-btn').forEach(a => { a.textContent = 'Mon espace'; a.href = 'espace.html'; });
+      });
       const { data, error } = await client.from('contenu').select('cle, valeur');
       if (error || !data) return;
       CMS.apply(Object.fromEntries(data.map(r => [r.cle, r.valeur])));
     } catch (e) { console.warn('Contenu non chargé', e); }
   }
 };
-if (document.querySelector('[data-cms]') || document.getElementById('mailLink')) CMS.load();
+if (!document.getElementById('app')) CMS.load();
