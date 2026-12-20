@@ -1,4 +1,4 @@
-/* Espace élèves / professeure – Farida Kaddour */
+/* Espace élèves / professeure – KAD SERVICE */
 let isRecovery = location.hash.includes('type=recovery');
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const app = document.getElementById('app');
@@ -14,7 +14,7 @@ const badge = s => `<span class="badge b-${s}">${STATUTS[s] || s}</span>`;
 const sigBox = (cls = '') => `<div class="sig-box ${cls}"><canvas></canvas><button class="clear" type="button">Effacer</button></div>`;
 const sigData = box => box.querySelector('canvas').dataset.signed ? box.querySelector('canvas').toDataURL('image/png') : null;
 const sum = (arr, k) => arr.reduce((s, x) => s + (parseFloat(x[k]) || 0), 0);
-const docHead = t => `<div class="print-head"><h2>${t}</h2><div>Farida Kaddour · Professeure d'anglais · Mulhouse</div></div>`;
+const docHead = t => `<div class="print-head"><h2>${t}</h2><div>KAD SERVICE · Formations en anglais · Mulhouse</div></div>`;
 
 function toast(msg, err) {
   document.querySelectorAll('.toast').forEach(x => x.remove());
