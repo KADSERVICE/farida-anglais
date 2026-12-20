@@ -149,3 +149,8 @@
 .cal-cell.other{background:#f6f3ee;opacity:.6}
 .cal-cell.today .cal-num{background:var(--accent);color:#fff}
 .cal-num{display:inline-block;font-size:.8rem;font-weight:600;color:var(--navy);border-radius:99px;padding:0 6px;margin-bottom:3px}
+
+.ev-occupe{background:#e4e1dc;color:#6f6a62}
+.cal-col.clickable,.cal-cell.clickable{cursor:copy}
+.cal-col.clickable:hover{background-color:#fdf6f3}
+.cal-detail{margin-top:16px;background:var(--cream)}
