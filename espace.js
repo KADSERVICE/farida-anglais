@@ -182,8 +182,108 @@ function eleveSelect(eleves, sel) {
 const Prof = {
   init() {
     tabs('Espace professeure', [
-      ['Créneaux & réservations', Prof.creneaux], ['Élèves', Prof.eleves],
+      ['Calendrier', Prof.calendrier], ['Créneaux & réservations', Prof.creneaux], ['Élèves', Prof.eleves],
       ['Séances & émargement', Prof.seances], ['Évaluations', Prof.evaluations], ['Contenu du site', Prof.contenu]]);
+  },
+
+  async calendrier(p) {
+    const H0 = 7, H1 = 22, ROW = 44;               // plage horaire affichée et hauteur d'une heure (px)
+    state.calView = state.calView || 'semaine';
+    state.calDate = state.calDate || new Date();
+    if (state.calLibres === undefined) state.calLibres = true;
+    const lundi = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+    const memeJour = (a, b) => a.toDateString() === b.toDateString();
+    const hm = d => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+
+    const render = async () => {
+      const ref = new Date(state.calDate), vue = state.calView;
+      let debut, fin, titre;
+      if (vue === 'semaine') {
+        debut = lundi(ref); fin = new Date(debut); fin.setDate(fin.getDate() + 7);
+        const der = new Date(fin); der.setDate(der.getDate() - 1);
+        titre = `${debut.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} – ${der.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+      } else {
+        const premier = new Date(ref.getFullYear(), ref.getMonth(), 1);
+        debut = lundi(premier); fin = new Date(debut); fin.setDate(fin.getDate() + 42);
+        titre = premier.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      }
+      let cr = await q(sb.from('creneaux').select('*, eleves(nom)').gte('debut', debut.toISOString()).lt('debut', fin.toISOString()).order('debut'));
+      if (!state.calLibres) cr = cr.filter(c => c.statut !== 'libre');
+      const nb = s => cr.filter(c => c.statut === s).length;
+      const label = c => c.eleves ? esc(c.eleves.nom) : 'Libre';
+      const ev = (c, style = '') => `<button class="cal-ev ev-${c.statut}" data-id="${c.id}" style="${style}" title="${hm(new Date(c.debut))} · ${c.duree} h · ${label(c)}">
+          <b>${hm(new Date(c.debut))}</b> ${label(c)}</button>`;
+
+      let grille = '';
+      if (vue === 'semaine') {
+        const jours = [...Array(7)].map((_, i) => { const d = new Date(debut); d.setDate(d.getDate() + i); return d; });
+        grille = `<div class="cal-scroll"><div class="cal-week" style="--row:${ROW}px">
+          <div class="cal-corner"></div>
+          ${jours.map((d, i) => `<div class="cal-dayhead ${memeJour(d, new Date()) ? 'today' : ''}">${JOURS[i]} <span>${d.getDate()}</span></div>`).join('')}
+          <div class="cal-hours">${[...Array(H1 - H0)].map((_, i) => `<div style="height:${ROW}px">${H0 + i}h</div>`).join('')}</div>
+          ${jours.map(d => `<div class="cal-col" style="height:${(H1 - H0) * ROW}px">${cr.filter(c => memeJour(new Date(c.debut), d)).map(c => {
+            const t = new Date(c.debut), top = Math.max(0, (t.getHours() + t.getMinutes() / 60 - H0) * ROW);
+            return ev(c, `top:${top}px;height:${Math.max(22, c.duree * ROW - 2)}px`);
+          }).join('')}</div>`).join('')}
+        </div></div>`;
+      } else {
+        const cases = [...Array(42)].map((_, i) => { const d = new Date(debut); d.setDate(d.getDate() + i); return d; });
+        grille = `<div class="cal-scroll"><div class="cal-month">
+          ${JOURS.map(j => `<div class="cal-dayhead">${j}</div>`).join('')}
+          ${cases.map(d => `<div class="cal-cell ${d.getMonth() !== ref.getMonth() ? 'other' : ''} ${memeJour(d, new Date()) ? 'today' : ''}">
+            <div class="cal-num">${d.getDate()}</div>${cr.filter(c => memeJour(new Date(c.debut), d)).map(c => ev(c)).join('')}</div>`).join('')}
+        </div></div>`;
+      }
+
+      p.innerHTML = `<div class="tool">
+        <div class="cal-bar">
+          <div><button class="btn light small" data-nav="-1">‹</button> <button class="btn light small" data-nav="0">Aujourd'hui</button> <button class="btn light small" data-nav="1">›</button></div>
+          <h3 style="margin:0;text-transform:capitalize">${titre}</h3>
+          <div><button class="tab ${vue === 'semaine' ? 'active' : ''}" data-vue="semaine">Semaine</button> <button class="tab ${vue === 'mois' ? 'active' : ''}" data-vue="mois">Mois</button></div>
+        </div>
+        <div class="cal-legend">
+          <span><i class="ev-confirme"></i> Confirmé (${nb('confirme')})</span>
+          <span><i class="ev-demande"></i> Demande en attente (${nb('demande')})</span>
+          <span><i class="ev-libre"></i> Libre (${nb('libre')})</span>
+          <label style="display:inline;font-weight:400"><input type="checkbox" data-libres ${state.calLibres ? 'checked' : ''} style="width:auto"> afficher les créneaux libres</label>
+        </div>
+        ${grille}
+        <div id="calDetail"></div>
+      </div>`;
+
+      p.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
+        const n = +b.dataset.nav, d = new Date(state.calDate);
+        if (n === 0) state.calDate = new Date();
+        else { vue === 'semaine' ? d.setDate(d.getDate() + 7 * n) : d.setMonth(d.getMonth() + n, 1); state.calDate = d; }
+        render();
+      });
+      p.querySelectorAll('[data-vue]').forEach(b => b.onclick = () => { state.calView = b.dataset.vue; render(); });
+      p.querySelector('[data-libres]').onchange = e => { state.calLibres = e.target.checked; render(); };
+
+      p.querySelectorAll('.cal-ev').forEach(b => b.onclick = () => {
+        const c = cr.find(x => x.id === b.dataset.id), det = p.querySelector('#calDetail');
+        det.innerHTML = `<div class="tool" style="margin-top:16px;background:var(--cream)">
+          <strong>${new Date(c.debut).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} · ${hm(new Date(c.debut))} · ${c.duree} h · ${esc(c.format)}</strong><br>
+          ${c.eleves ? 'Élève : <strong>' + esc(c.eleves.nom) + '</strong>' : 'Créneau libre'} · ${badge(c.statut)}
+          <div class="actions">
+            ${c.statut === 'demande' ? `<button class="btn small" data-a="ok">Accepter</button><button class="btn light small" data-a="libre">Refuser</button>` : ''}
+            ${c.statut === 'confirme' ? `<button class="btn small" data-a="seance">Créer la séance</button><button class="btn light small" data-a="libre">Libérer le créneau</button>` : ''}
+            ${c.statut === 'libre' ? `<button class="btn light small" data-a="del">Supprimer</button>` : ''}
+          </div></div>`;
+        const go = async a => {
+          if (a === 'ok') await q(sb.from('creneaux').update({ statut: 'confirme' }).eq('id', c.id));
+          if (a === 'libre') await q(sb.from('creneaux').update({ statut: 'libre', eleve_id: null }).eq('id', c.id));
+          if (a === 'del') { if (!confirm('Supprimer ce créneau ?')) return; await q(sb.from('creneaux').delete().eq('id', c.id)); }
+          if (a === 'seance') { await q(sb.from('seances').insert({ eleve_id: c.eleve_id, date: c.debut.slice(0, 10), duree: c.duree, contenu: '' })); toast('Séance créée : l\'élève peut signer'); }
+          else toast('C\'est fait');
+          render();
+        };
+        det.querySelectorAll('[data-a]').forEach(x => x.onclick = () => go(x.dataset.a));
+        det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    };
+    await render();
   },
 
   async contenu(p) {
