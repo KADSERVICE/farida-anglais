@@ -314,3 +314,10 @@ footer{background:var(--ink);color:#aeb6cf;text-align:left;padding:44px 0}
   .tool,form{padding:20px}
 }
 @media(max-width:900px){header.nav .wrap{justify-content:flex-start}.burger{margin-left:auto}}
+@media(max-width:860px){
+  .hero{padding-top:48px}
+  .hero .wrap{grid-template-columns:1fr;gap:8px}
+  .hero-text{padding-bottom:16px}
+  .ladder{height:200px}
+  .hero .tag{font-size:.88rem}
+}
