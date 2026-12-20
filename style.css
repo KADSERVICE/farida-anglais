@@ -366,3 +366,47 @@ footer{background:var(--ink);color:#aeb6cf;text-align:left;padding:44px 0}
 
 .submenu{align-items:stretch;text-align:left}
 .submenu a{text-align:left}
+
+/* =====================================================================
+   ESPACES CONNECTÉS : interface « application » (différente du site vitrine)
+   ===================================================================== */
+.app-page footer{display:none}
+.app-page .page-top{padding-top:28px;padding-bottom:40px}
+.app-page .wrap{max-width:1280px}
+.app-bar{position:sticky;top:0;z-index:50;background:var(--ink);padding-top:env(safe-area-inset-top)}
+.app-bar .wrap{display:flex;justify-content:space-between;align-items:center;height:60px}
+.app-bar .logo{color:#fff}
+.app-bar-right{display:flex;gap:16px;align-items:center}
+.app-link{color:#c9cfe2;text-decoration:none;font-weight:700;font-size:.92rem}
+.app-link:hover{color:#fff}
+.app-logout{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:8px 14px;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
+.app-logout:hover{background:rgba(255,255,255,.18)}
+.app-shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+.app-side{position:sticky;top:84px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 10px}
+.app-hello{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:1.15rem;letter-spacing:-.02em;padding:4px 10px 14px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.app-nav{display:flex;flex-direction:column;gap:2px}
+.app-item{display:flex;align-items:center;gap:11px;background:none;border:0;font:inherit;font-weight:700;font-size:.95rem;color:var(--muted);padding:10px 11px;border-radius:8px;cursor:pointer;text-align:left;width:100%}
+.app-item svg{width:20px;height:20px;flex:none}
+.app-item:hover{background:var(--cream);color:var(--ink)}
+.app-item.active{background:var(--yellow-soft);color:var(--ink);box-shadow:inset 3px 0 0 var(--yellow)}
+.app-greet{display:none}
+.app-title{font-size:clamp(1.6rem,3vw,2.2rem);margin:4px 0 20px}
+.app-bottom{display:none}
+.app-sheet{position:fixed;inset:0;background:rgba(27,35,64,.5);z-index:120;display:flex;align-items:flex-end}
+.app-sheet-card{background:#fff;width:100%;border-radius:16px 16px 0 0;padding:12px 12px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:2px}
+.app-sheet-card .app-item{padding:14px 12px;font-size:1rem}
+@media(max-width:860px){
+  .app-page .page-top{padding-top:14px}
+  .app-shell{grid-template-columns:minmax(0,1fr)}
+  .app-side{display:none}
+  .app-greet{display:block;margin:0;color:var(--muted);font-weight:700;font-size:.95rem}
+  .app-title{margin:0 0 14px}
+  .app-main{padding-bottom:96px}
+  .app-bottom{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:90;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(27,35,64,.06)}
+  .app-bottom .app-item{flex-direction:column;gap:3px;font-size:.7rem;padding:7px 2px;justify-content:center;text-align:center;border-radius:10px;box-shadow:none}
+  .app-bottom .app-item svg{width:23px;height:23px}
+  .app-bottom .app-item.active{background:var(--yellow-soft);color:var(--ink)}
+  .app-link{font-size:.85rem}
+  .app-logout{padding:7px 10px;font-size:.82rem}
+  .toast{bottom:calc(90px + env(safe-area-inset-bottom))}
+}

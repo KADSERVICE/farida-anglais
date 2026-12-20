@@ -32,18 +32,59 @@ async function q(promise) {
 }
 function bindSignatures(root) { root.querySelectorAll('.sig-box').forEach(initSignature); }
 
+/* ---------- Interface « application » des espaces connectés ---------- */
+const ICONS = {
+  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M16 5.6a3 3 0 0 1 0 5.8M18 14.8c1.6.7 2.6 2.300 3 4.700"/>',
+  sign: '<path d="M4 19.5h16"/><path d="M6 15.5l9.5-9.5a2 2 0 0 1 2.8 2.8L8.800 18.300 5 19l.7-3.800z"/>',
+  chart: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
+  list: '<rect x="4.500" y="3.500" width="15" height="17" rx="2"/><path d="M8.500 8.500h7M8.500 12h7M8.500 15.500h4"/>',
+  alert: '<path d="M12 3.5 21 19.5H3z"/><path d="M12 10v4M12 17h.01"/>',
+  file: '<path d="M6.500 3.500h7l4 4v13h-11z"/><path d="M13.500 3.500v4h4"/>',
+  edit: '<path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16z"/><path d="M13.500 6.500l4 4"/>',
+  book: '<path d="M5 4.500h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
+  more: '<circle cx="6" cy="12" r="1.300"/><circle cx="12" cy="12" r="1.300"/><circle cx="18" cy="12" r="1.300"/>'
+};
+const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ICONS.more}</svg>`;
+
+/* defs : [titre, fonction, icône, libellé court pour la barre du bas] */
 function tabs(title, defs) {
-  app.innerHTML = `<h2>${title}</h2>
-    <div class="tabs">${defs.map((d, i) => `<button class="tab" data-i="${i}">${d[0]}</button>`).join('')}</div>
-    <div id="panel"></div>`;
-  const btns = app.querySelectorAll('.tab');
+  const MAX = 4, plus = defs.length > MAX + 1;
+  const bas = plus ? defs.slice(0, MAX) : defs;
+  app.innerHTML = `<div class="app-shell">
+      <aside class="app-side">
+        <div class="app-hello">${title}</div>
+        <nav class="app-nav" aria-label="Sections">${defs.map((d, i) => `<button class="app-item" data-i="${i}">${ico(d[2])}<span>${d[0]}</span></button>`).join('')}</nav>
+      </aside>
+      <div class="app-main">
+        <p class="app-greet">${title}</p>
+        <h2 class="app-title"></h2>
+        <div id="panel"></div>
+      </div>
+    </div>
+    <nav class="app-bottom" aria-label="Sections" style="grid-template-columns:repeat(${bas.length + (plus ? 1 : 0)},1fr)">
+      ${bas.map((d, i) => `<button class="app-item" data-i="${i}">${ico(d[2])}<span>${d[3] || d[0]}</span></button>`).join('')}
+      ${plus ? `<button class="app-item" data-more>${ico('more')}<span>Plus</span></button>` : ''}
+    </nav>`;
   const show = i => {
-    btns.forEach(b => b.classList.toggle('active', b.dataset.i == i));
+    app.querySelectorAll('.app-item[data-i]').forEach(b => b.classList.toggle('active', +b.dataset.i === i));
+    const m = app.querySelector('[data-more]'); if (m) m.classList.toggle('active', i >= MAX);
+    app.querySelector('.app-title').textContent = defs[i][0];
     const p = document.getElementById('panel');
     p.innerHTML = '<p class="muted">Chargement…</p>';
+    window.scrollTo(0, 0);
     defs[i][1](p).catch(e => console.error(e));
   };
-  btns.forEach(b => b.onclick = () => show(b.dataset.i));
+  app.querySelectorAll('.app-item[data-i]').forEach(b => b.onclick = () => show(+b.dataset.i));
+  const more = app.querySelector('[data-more]');
+  if (more) more.onclick = () => {
+    const sheet = document.createElement('div');
+    sheet.className = 'app-sheet';
+    sheet.innerHTML = `<div class="app-sheet-card">${defs.slice(MAX).map((d, j) => `<button class="app-item" data-j="${MAX + j}">${ico(d[2])}<span>${d[0]}</span></button>`).join('')}</div>`;
+    sheet.onclick = e => { const b = e.target.closest('[data-j]'); if (b) show(+b.dataset.j); sheet.remove(); };
+    document.body.appendChild(sheet);
+  };
   show(0);
 }
 
@@ -290,9 +331,10 @@ const Eleve = {
     state.me = rows[0];
     if (!state.me) { app.innerHTML = `<div class="tool"><p>Votre compte n'est pas encore relié à une fiche élève. Contactez Farida.</p></div>`; return; }
     tabs(`Bonjour ${esc(state.me.nom)}`, [
-      ['Calendrier', Eleve.calendrier], ['Mes réservations', Eleve.reserver], ['Émargement', Eleve.emargement],
-      ['Mes évaluations', Eleve.evaluations], ['Questionnaires', Eleve.questionnaires], ['Mon suivi', Eleve.suivi],
-      ['Documents', Eleve.documents], ['Réclamation', Eleve.reclamation]]);
+      ['Calendrier', Eleve.calendrier, 'cal'], ['Mes réservations', Eleve.reserver, 'clock', 'Réservations'],
+      ['Émargement', Eleve.emargement, 'sign'], ['Mon suivi', Eleve.suivi, 'chart', 'Suivi'],
+      ['Mes évaluations', Eleve.evaluations, 'book'], ['Questionnaires', Eleve.questionnaires, 'list'],
+      ['Documents', Eleve.documents, 'file'], ['Réclamation', Eleve.reclamation, 'alert']]);
   },
 
   async calendrier(p) {
@@ -472,9 +514,10 @@ function eleveSelect(eleves, sel) {
 const Prof = {
   init() {
     tabs('Espace professeure', [
-      ['Calendrier', Prof.calendrier], ['Créneaux & réservations', Prof.creneaux], ['Élèves', Prof.eleves],
-      ['Séances & émargement', Prof.seances], ['Évaluations', Prof.evaluations], ['Questionnaires', Prof.questionnaires],
-      ['Réclamations', Prof.reclamations], ['Documents', Prof.documents], ['Contenu du site', Prof.contenu]]);
+      ['Calendrier', Prof.calendrier, 'cal'], ['Créneaux & réservations', Prof.creneaux, 'clock', 'Créneaux'],
+      ['Élèves', Prof.eleves, 'users'], ['Séances & émargement', Prof.seances, 'sign', 'Séances'],
+      ['Évaluations', Prof.evaluations, 'book'], ['Questionnaires', Prof.questionnaires, 'list'],
+      ['Réclamations', Prof.reclamations, 'alert'], ['Documents', Prof.documents, 'file'], ['Contenu du site', Prof.contenu, 'edit']]);
   },
 
   async calendrier(p) {
