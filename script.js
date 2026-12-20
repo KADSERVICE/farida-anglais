@@ -101,7 +101,18 @@ function resetPart(id){
 
 /* Lien actif dans le menu */
 const page = location.pathname.split('/').pop() || 'index.html';
-document.querySelectorAll('nav a').forEach(a => { if (a.getAttribute('href') === page) a.classList.add('active'); });
+document.querySelectorAll('nav a').forEach(a => {
+  if (a.getAttribute('href') === page) { a.classList.add('active'); const s = a.closest('.has-sub'); if (s) s.querySelector('.sub-toggle').classList.add('active'); }
+});
+/* Sous-menu « Infos pratiques » */
+document.querySelectorAll('.sub-toggle').forEach(btn => btn.addEventListener('click', e => {
+  e.stopPropagation();
+  const li = btn.closest('.has-sub'), open = !li.classList.contains('open');
+  document.querySelectorAll('.has-sub.open').forEach(x => { x.classList.remove('open'); x.querySelector('.sub-toggle').setAttribute('aria-expanded', 'false'); });
+  if (open) { li.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+}));
+document.addEventListener('click', e => { if (!e.target.closest('.has-sub')) document.querySelectorAll('.has-sub.open').forEach(x => { x.classList.remove('open'); x.querySelector('.sub-toggle').setAttribute('aria-expanded', 'false'); }); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.has-sub.open').forEach(x => x.classList.remove('open')); });
 
 /* ===== Application installable (PWA) ===== */
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

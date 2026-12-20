@@ -321,3 +321,48 @@ footer{background:var(--ink);color:#aeb6cf;text-align:left;padding:44px 0}
   .ladder{height:200px}
   .hero .tag{font-size:.88rem}
 }
+
+/* ===== Organisation : sous-menu et en-têtes de page ===== */
+.has-sub{position:relative}
+.sub-toggle{background:none;border:0;font:inherit;font-weight:700;font-size:.95rem;color:var(--ink);padding:8px 12px;border-radius:8px;cursor:pointer}
+.sub-toggle:hover,.has-sub.open .sub-toggle{background:var(--cream)}
+.sub-toggle.active{background:var(--yellow-soft)}
+.sub-toggle span{font-size:.75em;display:inline-block;transition:transform .15s}
+.has-sub.open .sub-toggle span{transform:rotate(180deg)}
+.submenu{list-style:none;margin:0;padding:6px;position:absolute;top:calc(100% + 6px);left:0;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(27,35,64,.12);display:none;flex-direction:column;gap:2px;z-index:60}
+.has-sub.open .submenu{display:flex}
+.submenu a{display:block;padding:9px 12px}
+@media(max-width:900px){
+  nav ul#menu{gap:2px;align-items:stretch}
+  nav ul#menu > li > a,.sub-toggle{display:block;width:100%;text-align:left;padding:12px 10px}
+  .submenu{position:static;display:flex;box-shadow:none;border:0;border-left:3px solid var(--yellow);border-radius:0;margin:0 0 6px 12px;padding:0 0 0 6px;min-width:0}
+  .sub-toggle span{display:none}
+  nav ul#menu{max-height:calc(100vh - 70px);overflow-y:auto}
+  nav .nav-btn{text-align:center!important;margin:8px 0 4px!important}
+}
+
+.page-head{background:var(--ink);color:#c9cfe2;padding:56px 0 48px;border-bottom:0}
+.page-head h1{color:#fff;font-size:clamp(2rem,4.4vw,3.2rem);font-weight:800;letter-spacing:-.03em;margin:0 0 12px;padding-left:16px;border-left:6px solid var(--yellow);line-height:1.08}
+.page-head .lead{color:#c9cfe2;margin:0;max-width:42em}
+.page-head + .page-top{padding-top:40px}
+@media(max-width:700px){.page-head{padding:36px 0 30px}.page-head h1{padding-left:12px;border-left-width:5px}}
+
+/* ===== Mobile : vérifications page par page ===== */
+@media(max-width:700px){
+  .photo{aspect-ratio:auto;height:180px}
+  .about{gap:20px}
+  .grid{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr}
+  .choice-card{padding:18px}
+  .choice-panel{padding:18px}
+  .levels{grid-template-columns:1fr}
+  .suivi{display:block;overflow-x:auto;white-space:normal}
+  .cal-bar{flex-direction:column;align-items:flex-start}
+  .foot-links{grid-template-columns:1fr 1fr;gap:10px 20px}
+  .btn{padding:12px 18px}
+  .fiche{padding:16px}
+  h2{font-size:1.7rem}
+}
+
+.submenu{align-items:stretch;text-align:left}
+.submenu a{text-align:left}

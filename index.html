@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="KAD SERVICE">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
@@ -29,6 +29,15 @@
         <li><a href="cours.html">Formations et tarifs</a></li>
         <li><a href="financement.html">Financement</a></li>
         <li><a href="accessibilite.html">Accessibilité</a></li>
+        <li class="has-sub"><button type="button" class="sub-toggle" aria-expanded="false">Infos pratiques <span aria-hidden="true">▾</span></button>
+          <ul class="submenu">
+            <li><a href="rendez-vous.html">Prendre rendez-vous</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="resultats.html">Nos résultats</a></li>
+            <li><a href="documents.html">Documents</a></li>
+            <li><a href="reclamation.html">Réclamation</a></li>
+          </ul>
+        </li>
         <li><a href="connexion.html" class="btn nav-btn" style="color:#fff">Connexion</a></li>
       </ul>
     </nav>
@@ -93,7 +102,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="script.js?v=2"></script>
+<script src="script.js?v=3"></script>
 <script src="cms.js?v=2"></script>
 </body>
 </html>
