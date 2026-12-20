@@ -410,3 +410,14 @@ footer{background:var(--ink);color:#aeb6cf;text-align:left;padding:44px 0}
   .app-logout{padding:7px 10px;font-size:.82rem}
   .toast{bottom:calc(90px + env(safe-area-inset-bottom))}
 }
+
+/* ===== Photo, consentement, export ===== */
+.photo{overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.photo.has-img{border:0;background:none;padding:0}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;border-radius:14px}
+@media(max-width:700px){.photo.has-img{height:auto;aspect-ratio:4/5}}
+.img-prev{width:160px;height:200px;border-radius:10px;background:var(--cream);border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.img-prev img{width:100%;height:100%;object-fit:cover}
+.consent{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.92rem;color:var(--muted);margin:4px 0 18px}
+.consent input{width:auto;margin-top:4px;flex:none}
+.export-box{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-left:5px solid var(--yellow)}

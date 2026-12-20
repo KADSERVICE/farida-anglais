@@ -13,15 +13,42 @@ if (telLink) { telLink.textContent = CONFIG.telephone; telLink.href = 'tel:' + C
 document.querySelectorAll('.today').forEach(i => i.valueAsDate = new Date());
 const $ = id => document.getElementById(id);
 
-/* Envoi des formulaires par e-mail (sans serveur) */
-function sendByMail(form, subject){
-  const data = new FormData(form);
-  let body = '';
-  for (const [k,v] of data.entries()) body += k.charAt(0).toUpperCase() + k.slice(1) + ' : ' + v + '\n';
-  location.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+/* ===== Notifications e-mail (Web3Forms) =====
+   La clé est saisie par la professeure dans « Contenu du site > Coordonnées ». */
+window.KAD_CONTENU = window.KAD_CONTENU || {};
+async function notifier(sujet, champs, cle) {
+  cle = cle || window.KAD_CONTENU.web3forms_key;
+  if (!cle) return false;
+  try {
+    const r = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ access_key: cle.trim(), subject: sujet, from_name: 'Site KAD SERVICE', ...champs })
+    });
+    return (await r.json()).success === true;
+  } catch (e) { return false; }
 }
-$('rdvForm') && $('rdvForm').addEventListener('submit', e => { e.preventDefault(); sendByMail(e.target, 'Demande de rendez-vous – cours d\'anglais'); });
-$('contactForm') && $('contactForm').addEventListener('submit', e => { e.preventDefault(); sendByMail(e.target, 'Message depuis le site'); });
+
+/* Formulaires Contact et Rendez-vous : envoi direct, sinon ouverture de la messagerie */
+async function envoyerFormulaire(form, sujet) {
+  const data = Object.fromEntries(new FormData(form));
+  delete data.consentement;
+  const champs = {};
+  for (const [k, v] of Object.entries(data)) champs[k.charAt(0).toUpperCase() + k.slice(1)] = v;
+  if (data.email) champs.replyto = data.email;
+  const btn = form.querySelector('button[type=submit],button:not([type])');
+  let msg = form.querySelector('.form-msg');
+  if (!msg) { msg = document.createElement('p'); msg.className = 'form-msg'; form.appendChild(msg); }
+  btn.disabled = true; msg.style.color = ''; msg.textContent = 'Envoi…';
+  const ok = await notifier(sujet, champs);
+  btn.disabled = false;
+  if (ok) { form.reset(); msg.style.color = 'var(--ok)'; msg.textContent = 'Merci, votre demande a bien été envoyée. Nous vous répondons rapidement.'; return; }
+  msg.textContent = '';
+  let body = '';
+  for (const [k, v] of Object.entries(data)) body += k.charAt(0).toUpperCase() + k.slice(1) + ' : ' + v + '\n';
+  location.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(body);
+}
+$('rdvForm') && $('rdvForm').addEventListener('submit', e => { e.preventDefault(); envoyerFormulaire(e.target, 'Demande de rendez-vous – cours d\'anglais'); });
+$('contactForm') && $('contactForm').addEventListener('submit', e => { e.preventDefault(); envoyerFormulaire(e.target, 'Message depuis le site'); });
 
 /* Pavé de signature (souris, doigt ou stylet) */
 function initSignature(box){

@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="KAD SERVICE">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 
@@ -61,6 +61,7 @@
       </div>
       <div style="margin-bottom:16px"><label>Objet</label><input name="objet" maxlength="300"></div>
       <div style="margin-bottom:16px"><label>Votre réclamation *</label><textarea name="message" required maxlength="5000" rows="6"></textarea></div>
+      <label class="consent"><input type="checkbox" name="consentement" required> J'accepte que mes données soient utilisées pour traiter ma demande, conformément à la <a href="mentions-legales.html" target="_blank">politique de confidentialité</a>.</label>
       <button class="btn" type="submit">Envoyer ma réclamation</button>
       <p id="reclMsg" style="margin-top:14px"></p>
     </form>
@@ -81,8 +82,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="script.js?v=3"></script>
-<script src="cms.js?v=2"></script>
-<script src="public.js?v=1"></script>
+<script src="script.js?v=4"></script>
+<script src="cms.js?v=3"></script>
+<script src="public.js?v=2"></script>
 </body>
 </html>

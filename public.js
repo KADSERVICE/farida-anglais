@@ -50,6 +50,8 @@
     const { error } = await client.rpc('deposer_reclamation', { p_nom: form.nom.value, p_email: form.email.value, p_objet: form.objet.value, p_message: form.message.value });
     btn.disabled = false;
     if (error) { msg.style.color = '#a33'; msg.textContent = error.message || 'Erreur, merci de réessayer.'; return; }
+    if (typeof notifier === 'function') notifier('Nouvelle réclamation : ' + (form.objet.value || 'sans objet'),
+      { Nom: form.nom.value, Email: form.email.value, Objet: form.objet.value, Message: form.message.value, replyto: form.email.value });
     form.reset(); msg.style.color = 'var(--ok)'; msg.textContent = 'Merci, votre réclamation a bien été enregistrée. Nous reviendrons vers vous rapidement.';
   });
 })();

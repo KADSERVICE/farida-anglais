@@ -9,6 +9,7 @@ const CMS = {
     const type = el.dataset.cmsType || 'text';
     if (type === 'list') el.innerHTML = CMS.lines(v).map(s => `<li>${CMS.esc(s)}</li>`).join('');
     else if (type === 'paras') el.innerHTML = CMS.lines(v).map(s => `<p>${CMS.esc(s)}</p>`).join('');
+    else if (type === 'image') { el.innerHTML = String(v).trim() ? `<img src="${CMS.esc(v)}" alt="${CMS.esc(el.dataset.cmsAlt || '')}">` : el.dataset.cmsVide || ''; el.classList.toggle('has-img', !!String(v).trim()); }
     else if (type === 'badge') { el.textContent = v; el.style.display = String(v).trim() ? '' : 'none'; }
     else el.innerHTML = CMS.esc(v).replace(/\n/g, '<br>');
   },
@@ -17,6 +18,7 @@ const CMS = {
   read(el) {
     const type = el.dataset.cmsType || 'text';
     const clean = s => s.replace(/\s+/g, ' ').trim();
+    if (type === 'image') { const i = el.querySelector('img'); return i ? i.getAttribute('src') : ''; }
     if (type === 'list') return [...el.querySelectorAll('li')].map(li => clean(li.textContent)).join('\n');
     if (type === 'paras') return [...el.querySelectorAll('p')].map(p => clean(p.textContent)).join('\n');
     const c = el.cloneNode(true);
@@ -48,7 +50,9 @@ const CMS = {
       });
       const { data, error } = await client.from('contenu').select('cle, valeur');
       if (error || !data) return;
-      CMS.apply(Object.fromEntries(data.map(r => [r.cle, r.valeur])));
+      const map = Object.fromEntries(data.map(r => [r.cle, r.valeur]));
+      window.KAD_CONTENU = Object.assign(window.KAD_CONTENU || {}, map);
+      CMS.apply(map);
     } catch (e) { console.warn('Contenu non chargé', e); }
   }
 };

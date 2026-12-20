@@ -32,6 +32,18 @@ async function q(promise) {
 }
 function bindSignatures(root) { root.querySelectorAll('.sig-box').forEach(initSignature); }
 
+/* ---------- Notifications e-mail à la professeure ---------- */
+let _cleW3 = null;
+async function notifierProf(sujet, champs) {
+  try {
+    if (_cleW3 === null) {
+      const r = await sb.from('contenu').select('valeur').eq('cle', 'web3forms_key');
+      _cleW3 = (r.data && r.data[0] && r.data[0].valeur) || '';
+    }
+    if (_cleW3 && typeof notifier === 'function') await notifier(sujet, champs, _cleW3);
+  } catch (e) { console.warn('Notification non envoyée', e); }
+}
+
 /* ---------- Interface « application » des espaces connectés ---------- */
 const ICONS = {
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
@@ -211,6 +223,57 @@ function attestationHtml(el, seances, f, nda) {
     </div>`;
 }
 
+/* ---------- Export Excel (audit Qualiopi / sauvegarde) ---------- */
+async function exporterDonnees(btn) {
+  btn.disabled = true; const txt = btn.textContent; btn.textContent = 'Préparation…';
+  try {
+    const [el, se, ev, qs, rc, cr] = await Promise.all([
+      q(sb.from('eleves').select('*').order('nom')), q(sb.from('seances').select('*').order('date')),
+      q(sb.from('evaluations').select('*').order('date')), q(sb.from('questionnaires').select('*').order('envoye_le')),
+      q(sb.from('reclamations').select('*').order('created_at')), q(sb.from('creneaux').select('*').order('debut'))]);
+    const nom = id => (el.find(e => e.id === id) || {}).nom || '';
+    const d = v => v ? new Date(v).toLocaleDateString('fr-FR') : '';
+    const dt = v => v ? new Date(v).toLocaleString('fr-FR') : '';
+    const STATUT = { en_cours: 'En cours', termine: 'Terminée', abandon: 'Abandon' };
+    const feuilles = {
+      'Élèves': el.map(e => ({ Nom: e.nom, 'E-mail': e.email, Profil: e.profil, 'Forfait (h)': e.heures_forfait,
+        'Heures réalisées': sum(se.filter(s => s.eleve_id === e.id), 'duree'), Formation: STATUT[e.statut_formation] || 'En cours', 'Ajouté le': d(e.created_at) })),
+      'Séances et émargement': se.map(s => ({ Élève: nom(s.eleve_id), Date: d(s.date), Période: s.periode || '', 'Durée (h)': s.duree, Contenu: s.contenu || '',
+        'Signée par l\'élève': s.signature_eleve ? 'Oui' : 'Non', 'Signée le': dt(s.signee_le), 'Signée par la formatrice': s.signature_prof ? 'Oui' : 'Non' })),
+      'Évaluations': ev.map(x => Object.assign({ Élève: nom(x.eleve_id), Date: d(x.date), Type: x.type, Niveau: x.niveau },
+        Object.fromEntries(SKILLS.map(s => [s, (x.notes || {})[s] || ''])),
+        { 'Points forts': x.points_forts || '', 'Axes de progrès': x.axes || '', Objectifs: x.objectifs || '', 'Signée par l\'élève': x.signature_eleve ? 'Oui' : 'Non' })),
+      'Questionnaires': qs.map(x => ({ Élève: nom(x.eleve_id), Questionnaire: Q_LABEL[x.type], 'Envoyé le': d(x.envoye_le), 'Rempli le': d(x.rempli_le),
+        'Satisfaction (/5)': x.note_globale ?? '', 'Objectifs atteints (/5)': x.objectifs_atteints ?? '', Recommande: x.recommande === null || x.recommande === undefined ? '' : (x.recommande ? 'Oui' : 'Non'),
+        Réponses: x.reponses ? QUESTIONNAIRES[x.type].questions.map(qq => qq.t + ' : ' + (x.reponses[qq.k] ?? '')).join(' | ') : '' })),
+      'Réclamations': rc.map(r => ({ 'Reçue le': dt(r.created_at), Nom: r.nom || '', 'E-mail': r.email || '', Objet: r.objet || '', Message: r.message,
+        Statut: { recue: 'Reçue', en_cours: 'En cours', traitee: 'Traitée' }[r.statut], 'Réponse et actions': r.traitement || '', 'Traitée le': d(r.traite_le) })),
+      'Créneaux': cr.map(c => ({ Début: dt(c.debut), 'Durée (h)': c.duree, Format: c.format, Statut: STATUTS[c.statut] || c.statut, Élève: nom(c.eleve_id),
+        'Demandé par': c.origine === 'eleve' ? 'Élève' : 'Professeure' }))
+    };
+    const nomFichier = 'KAD-SERVICE-export-' + new Date().toISOString().slice(0, 10);
+    try {
+      const XLSX = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/xlsx.mjs');
+      const wb = XLSX.utils.book_new();
+      for (const [n, rows] of Object.entries(feuilles)) {
+        const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ Information: 'Aucune donnée' }]);
+        ws['!cols'] = Object.keys(rows[0] || { Information: '' }).map(k => ({ wch: Math.min(60, Math.max(12, k.length + 2)) }));
+        XLSX.utils.book_append_sheet(wb, ws, n.slice(0, 31));
+      }
+      XLSX.writeFile(wb, nomFichier + '.xlsx');
+    } catch (err) {
+      /* Secours : un fichier CSV par feuille si la bibliothèque Excel ne se charge pas */
+      for (const [n, rows] of Object.entries(feuilles)) {
+        if (!rows.length) continue;
+        const cols = Object.keys(rows[0]), cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+        const csv = '\ufeff' + [cols.map(cell).join(';'), ...rows.map(r => cols.map(c => cell(r[c])).join(';'))].join('\r\n');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = nomFichier + '-' + n + '.csv'; a.click();
+      }
+    }
+    toast('Export téléchargé');
+  } finally { btn.disabled = false; btn.textContent = txt; }
+}
+
 /* ---------- Calendrier commun (prof et élève) ---------- */
 const fmtLong = d => new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const pad = n => String(n).padStart(2, '0');
@@ -330,6 +393,10 @@ const Eleve = {
     const rows = await q(sb.from('eleves').select('*'));
     state.me = rows[0];
     if (!state.me) { app.innerHTML = `<div class="tool"><p>Votre compte n'est pas encore relié à une fiche élève. Contactez Farida.</p></div>`; return; }
+    sb.rpc('marquer_connexion').then(r => {
+      if (r.data === true) notifierProf('Nouvel élève connecté : ' + state.me.nom,
+        { Message: `${state.me.nom} (${state.me.email}) vient de se connecter pour la première fois à son espace élève.` });
+    });
     tabs(`Bonjour ${esc(state.me.nom)}`, [
       ['Calendrier', Eleve.calendrier, 'cal'], ['Mes réservations', Eleve.reserver, 'clock', 'Réservations'],
       ['Émargement', Eleve.emargement, 'sign'], ['Mon suivi', Eleve.suivi, 'chart', 'Suivi'],
@@ -344,6 +411,8 @@ const Eleve = {
       box.querySelector('[data-send]').onclick = async () => {
         const d = lireForm(box); if (!d) return;
         await q(sb.rpc('demander_creneau', { p_debut: d.debut, p_duree: d.duree, p_format: d.format }));
+        notifierProf('Nouvelle demande de créneau : ' + state.me.nom,
+          { Eleve: state.me.nom, Creneau: fmtLong(d.debut), Duree: fmtDur(d.duree), Format: d.format, Message: 'À valider dans votre calendrier.' });
         toast('Demande envoyée à Farida'); refresh();
       };
     };
@@ -368,7 +437,10 @@ const Eleve = {
             ${c.statut !== 'libre' && futur ? `<button class="btn light small" data-a="ann">${c.statut === 'demande' ? 'Annuler ma demande' : 'Annuler ce cours'}</button>` : ''}
           </div>`;
         box.querySelectorAll('[data-a]').forEach(x => x.onclick = async () => {
-          if (x.dataset.a === 'res') { await q(sb.rpc('reserver', { p_id: c.id })); toast('Demande envoyée à Farida'); }
+          if (x.dataset.a === 'res') {
+            await q(sb.rpc('reserver', { p_id: c.id })); toast('Demande envoyée à Farida');
+            notifierProf('Nouvelle réservation : ' + state.me.nom, { Eleve: state.me.nom, Creneau: fmtLong(c.debut), Duree: fmtDur(c.duree), Message: 'À valider dans votre calendrier.' });
+          }
           else { if (!confirm('Confirmer l\'annulation ?')) return; await q(sb.rpc('annuler_reservation', { p_id: c.id })); toast('Annulé'); }
           refresh();
         });
@@ -397,6 +469,8 @@ const Eleve = {
       </div>`;
     p.querySelectorAll('[data-res]').forEach(b => b.onclick = async () => {
       await q(sb.rpc('reserver', { p_id: b.dataset.res }));
+      const cc = libres.find(x => x.id === b.dataset.res);
+      if (cc) notifierProf('Nouvelle réservation : ' + state.me.nom, { Eleve: state.me.nom, Creneau: fmtLong(cc.debut), Duree: fmtDur(cc.duree), Message: 'À valider dans votre calendrier.' });
       toast('Demande envoyée à Farida'); Eleve.reserver(p);
     });
     p.querySelectorAll('[data-annuler]').forEach(b => b.onclick = async () => {
@@ -485,6 +559,7 @@ const Eleve = {
     p.querySelector('[data-send]').onclick = async () => {
       const objet = p.querySelector('[name=objet]').value, message = p.querySelector('[name=message]').value;
       await q(sb.rpc('deposer_reclamation', { p_nom: state.me.nom, p_email: state.me.email, p_objet: objet, p_message: message }));
+      notifierProf('Nouvelle réclamation : ' + (objet || 'sans objet'), { Nom: state.me.nom, Email: state.me.email, Objet: objet, Message: message, replyto: state.me.email });
       toast('Réclamation envoyée'); p.querySelector('[name=objet]').value = ''; p.querySelector('[name=message]').value = '';
     };
   },
@@ -674,7 +749,8 @@ const Prof = {
       if (file === 'coord') {
         fields = [
           { k: 'contact_email', label: 'E-mail (affiché sur le site, reçoit les demandes)', type: 'text', def: CONFIG.email },
-          { k: 'contact_tel', label: 'Téléphone', type: 'text', def: CONFIG.telephone }];
+          { k: 'contact_tel', label: 'Téléphone', type: 'text', def: CONFIG.telephone },
+          { k: 'web3forms_key', label: 'Clé Web3Forms pour recevoir les notifications par e-mail (créée sur web3forms.com)', type: 'text', def: '' }];
       } else {
         const html = await (await fetch(file, { cache: 'no-store' })).text();
         const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -683,12 +759,36 @@ const Prof = {
       }
       const val = f => Object.prototype.hasOwnProperty.call(map, f.k) ? map[f.k] : f.def;
       body.innerHTML = fields.map(f => {
+        if (f.type === 'image') {
+          const v = val(f);
+          return `<div style="margin-bottom:16px" class="img-field"><label>${CMS.esc(f.label)}</label>
+            <div class="img-prev">${v ? `<img src="${CMS.esc(v)}" alt="">` : '<span class="muted small">Aucune photo</span>'}</div>
+            <input type="hidden" data-k="${f.k}" value="${CMS.esc(v)}">
+            <div class="actions" style="margin-top:8px"><label class="btn light small" style="margin:0">Choisir une photo<input type="file" accept="image/*" data-img="${f.k}" hidden></label>
+            ${v ? `<button type="button" class="btn light small" data-noimg="${f.k}">Retirer la photo</button>` : ''}</div>
+            <p class="muted small" style="margin:6px 0 0">JPG ou PNG, 5 Mo maximum. Cliquez ensuite sur « Enregistrer ».</p></div>`;
+        }
         const v = val(f), multi = f.type === 'list' || f.type === 'paras' || v.length > 90 || v.includes('\n');
         const n = Math.max(3, v.split('\n').reduce((s, l) => s + Math.ceil((l.length + 1) / 95), 0) + 1);
         return `<div style="margin-bottom:16px"><label>${CMS.esc(f.label)}</label>
           ${multi ? `<textarea data-k="${f.k}" rows="${n}">${CMS.esc(v)}</textarea>` : `<input data-k="${f.k}" value="${CMS.esc(v)}">`}</div>`;
       }).join('') + `<div class="actions"><button class="btn" data-save>Enregistrer</button>
         ${file !== 'coord' ? `<a class="btn light" href="${file}" target="_blank">Voir la page</a>` : ''}</div>`;
+      body.querySelectorAll('[data-img]').forEach(inp => inp.onchange = async () => {
+        const file = inp.files[0]; if (!file) return;
+        if (file.size > 5 * 1024 * 1024) return toast('Photo trop lourde (5 Mo maximum)', true);
+        const box = inp.closest('.img-field'), chemin = 'site/photo-' + Date.now() + '.' + (file.name.split('.').pop() || 'jpg').toLowerCase();
+        toast('Envoi de la photo…');
+        await q(sb.storage.from('documents').upload(chemin, file, { contentType: file.type }));
+        const url = sb.storage.from('documents').getPublicUrl(chemin).data.publicUrl;
+        box.querySelector('[data-k]').value = url;
+        box.querySelector('.img-prev').innerHTML = `<img src="${url}" alt="">`;
+        toast('Photo prête : cliquez sur « Enregistrer »');
+      });
+      body.querySelectorAll('[data-noimg]').forEach(b => b.onclick = () => {
+        const box = b.closest('.img-field'); box.querySelector('[data-k]').value = '';
+        box.querySelector('.img-prev').innerHTML = '<span class="muted small">Aucune photo (cliquez sur « Enregistrer »)</span>';
+      });
       body.querySelector('[data-save]').onclick = async () => {
         const changes = fields.map(f => ({ f, v: body.querySelector(`[data-k="${f.k}"]`).value }))
           .filter(({ f, v }) => v !== val(f))
@@ -750,6 +850,10 @@ const Prof = {
     const [eleves, seances] = await Promise.all([elevesList(), q(sb.from('seances').select('eleve_id, duree'))]);
     const fait = id => sum(seances.filter(s => s.eleve_id === id), 'duree');
     p.innerHTML = `
+      <div class="tool export-box"><div><strong>Exporter toutes les données (Excel)</strong>
+        <p class="muted small" style="margin:4px 0 0">Élèves, séances et émargements, évaluations, questionnaires, réclamations, créneaux : un fichier pour l'audit Qualiopi et pour vos sauvegardes.</p></div>
+        <button class="btn" data-export>Télécharger l'export</button></div>
+      <div style="height:20px"></div>
       <form id="elForm"><h3>Inviter un élève</h3>
         <div class="row">
           <div><label>Nom et prénom</label><input name="nom" required></div>
@@ -767,6 +871,7 @@ const Prof = {
           <td><select data-statut="${e.id}" style="padding:6px">${[['en_cours', 'En cours'], ['termine', 'Terminée'], ['abandon', 'Abandon']].map(([v, l]) => `<option value="${v}" ${(e.statut_formation || 'en_cours') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
           <td><button class="btn light small" data-forfait="${e.id}">Forfait</button> <button class="btn light small" data-del="${e.id}">Supprimer</button></td></tr>`).join('')}
         </tbody></table>` : '<p class="muted">Aucun élève pour le moment.</p>'}</div>`;
+    p.querySelector('[data-export]').onclick = e => exporterDonnees(e.target);
     p.querySelector('#elForm').onsubmit = async e => {
       e.preventDefault();
       const f = Object.fromEntries(new FormData(e.target));
