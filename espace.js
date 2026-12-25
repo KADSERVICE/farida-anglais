@@ -37,9 +37,9 @@ let _cleW3 = null;
 /* Désactivé à la demande : les e-mails ne partent plus que depuis les formulaires du site public
    (contact, rendez-vous, réclamation). Les demandes de créneaux, réservations, réclamations
    faites dans l'espace et premières connexions restent visibles dans l'espace professeure. */
-const NOTIFS_ESPACE = false;
-async function notifierProf(sujet, champs) {
-  if (!NOTIFS_ESPACE) return;
+const NOTIFS_ESPACE = false;   // seule la première connexion d'un élève reste notifiée
+async function notifierProf(sujet, champs, toujours) {
+  if (!NOTIFS_ESPACE && !toujours) return;
   try {
     if (_cleW3 === null) {
       const r = await sb.from('contenu').select('valeur').eq('cle', 'web3forms_key');
@@ -405,7 +405,7 @@ const Eleve = {
     if (!state.me) { app.innerHTML = `<div class="tool"><p>Votre compte n'est pas encore relié à une fiche élève. Contactez Farida.</p></div>`; return; }
     sb.rpc('marquer_connexion').then(r => {
       if (r.data === true) notifierProf('Nouvel élève connecté : ' + state.me.nom,
-        { Message: `${state.me.nom} (${state.me.email}) vient de se connecter pour la première fois à son espace élève.` });
+        { Message: `${state.me.nom} (${state.me.email}) vient de se connecter pour la première fois à son espace élève.` }, true);
     });
     tabs(`Bonjour ${esc(state.me.nom)}`, [
       ['Calendrier', Eleve.calendrier, 'cal'], ['Mes réservations', Eleve.reserver, 'clock', 'Réservations'],
