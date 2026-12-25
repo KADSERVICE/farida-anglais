@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="KAD SERVICE">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 
@@ -47,6 +47,9 @@
 <section class="page-top">
   <div class="wrap">
     <div class="auth">
+      <button type="button" class="install-icon" data-install hidden title="Installer l'application" aria-label="Installer l'application sur cet appareil">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7.5M9 11.5l3 3 3-3M10.5 18.5h3"/></svg>
+      </button>
       <h2>Espace élève</h2>
       <p class="lead">Réservez vos cours, signez vos présences et retrouvez vos évaluations.</p>
       <div class="tabs">
@@ -61,11 +64,6 @@
         <button class="btn" id="authBtn">Se connecter</button>
         <p id="authMsg" style="margin-top:14px"></p>
       </form>
-      <div class="tool install-card" data-install-card hidden>
-        <strong>📱 Installez l'application sur votre téléphone</strong>
-        <p class="muted small" style="margin:6px 0 12px">Accédez à vos cours en un geste, depuis l'écran d'accueil.</p>
-        <button type="button" class="btn small" data-install>Installer l'application</button>
-      </div>
     </div>
   </div>
 </section>
