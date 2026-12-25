@@ -438,3 +438,4 @@ footer{background:var(--ink);color:#aeb6cf;text-align:left;padding:44px 0}
 .install-link[hidden]{display:none}
 .install-link button{background:none;border:0;font:inherit;font-size:.92rem;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .install-link button:hover{color:var(--ink)}
+.app-item-notif.notif-on{color:var(--ok)}

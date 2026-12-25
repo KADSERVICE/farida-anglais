@@ -42,6 +42,10 @@ let _cleW3 = null;
    annulations, signatures d'émargement et d'évaluation, questionnaires, réclamations, 1re connexion). */
 const NOTIFS_ESPACE = true;
 async function notifierProf(sujet, champs, toujours) {
+  if (typeof Push !== 'undefined') {
+    const detail = [champs.Creneau, champs.Seance, champs.Evaluation, champs.Questionnaire, champs.Objet].filter(Boolean).join(' · ') || champs.Message || '';
+    Push.envoyer('prof', sujet, detail);
+  }
   if (!NOTIFS_ESPACE && !toujours) return;
   try {
     if (_cleW3 === null) {
@@ -51,6 +55,8 @@ async function notifierProf(sujet, champs, toujours) {
     if (_cleW3 && typeof notifier === 'function') await notifier(sujet, champs, _cleW3);
   } catch (e) { console.warn('Notification non envoyée', e); }
 }
+
+function notifierEleve(eleveId, titre, message) { if (typeof Push !== 'undefined') Push.envoyer(eleveId, titre, message); }
 
 /* ---------- Interface « application » des espaces connectés ---------- */
 const ICONS = {
@@ -65,6 +71,7 @@ const ICONS = {
   edit: '<path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16z"/><path d="M13.500 6.500l4 4"/>',
   book: '<path d="M5 4.500h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
   install: '<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 7v7.500M9 11.500l3 3 3-3"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 20.500a2 2 0 0 0 4 0"/>',
   more: '<circle cx="6" cy="12" r="1.300"/><circle cx="12" cy="12" r="1.300"/><circle cx="18" cy="12" r="1.300"/>'
 };
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ICONS.more}</svg>`;
@@ -77,6 +84,7 @@ function tabs(title, defs) {
       <aside class="app-side">
         <div class="app-hello">${title}</div>
         <nav class="app-nav" aria-label="Sections">${defs.map((d, i) => `<button class="app-item" data-i="${i}">${ico(d[2])}<span>${d[0]}</span></button>`).join('')}</nav>
+        <button class="app-item app-item-install app-item-notif" data-notif>${ico('bell')}<span>Notifications</span></button>
         <button class="app-item app-item-install" data-install hidden>${ico('install')}<span>Installer l'application</span></button>
       </aside>
       <div class="app-main">
@@ -105,11 +113,14 @@ function tabs(title, defs) {
     sheet.className = 'app-sheet';
     const installable = !document.documentElement.classList.contains('app-mode');
     sheet.innerHTML = `<div class="app-sheet-card">${defs.slice(MAX).map((d, j) => `<button class="app-item" data-j="${MAX + j}">${ico(d[2])}<span>${d[0]}</span></button>`).join('')}
-      ${installable ? `<button class="app-item app-item-install" data-install>${ico('install')}<span>Installer l'application</span></button>` : ''}</div>`;
-    sheet.onclick = e => { const b = e.target.closest('[data-j]'); if (b) show(+b.dataset.j); sheet.remove(); };
+      <button class="app-item app-item-install app-item-notif" data-notif>${ico('bell')}<span>Notifications</span></button>
+      ${installable ? `<button class="app-item" data-install>${ico('install')}<span>Installer l'application</span></button>` : ''}</div>`;
+    sheet.onclick = e => { if (e.target.closest('[data-notif]')) { sheet.remove(); return ouvrirNotifs(); } const b = e.target.closest('[data-j]'); if (b) show(+b.dataset.j); sheet.remove(); };
     document.body.appendChild(sheet);
   };
   if (!document.documentElement.classList.contains('app-mode')) app.querySelectorAll('[data-install]').forEach(el => el.hidden = false);
+  app.querySelectorAll('.app-side [data-notif]').forEach(b => b.onclick = ouvrirNotifs);
+  majBoutonNotif();
   show(0);
 }
 
@@ -287,6 +298,36 @@ async function exporterDonnees(btn) {
   } finally { btn.disabled = false; btn.textContent = txt; }
 }
 
+/* ---------- Réglage des notifications sur cet appareil ---------- */
+async function majBoutonNotif() {
+  if (typeof Push === 'undefined') return;
+  const e = await Push.etat();
+  document.querySelectorAll('[data-notif] span').forEach(s => s.textContent = e === 'actif' ? 'Notifications activées' : 'Activer les notifications');
+  document.querySelectorAll('[data-notif]').forEach(b => b.classList.toggle('notif-on', e === 'actif'));
+}
+async function ouvrirNotifs() {
+  const e = typeof Push === 'undefined' ? 'non' : await Push.etat();
+  const box = document.createElement('div');
+  box.className = 'install-help';
+  const txt = {
+    actif: `<p>✅ Les notifications sont <b>activées sur cet appareil</b>. Vous serez prévenu(e) des nouveautés, même application fermée.</p><div class="actions"><button class="btn small" data-ok>Fermer</button><button class="btn light small" data-off>Désactiver sur cet appareil</button></div>`,
+    inactif: `<p>Recevez une notification sur cet appareil pour chaque nouveauté (demandes, confirmations, signatures…).</p><div class="actions"><button class="btn small" data-on>Activer les notifications</button><button class="btn light small" data-ok>Plus tard</button></div>`,
+    refuse: `<p>Les notifications sont <b>bloquées</b> pour ce site. Autorisez-les dans les réglages du navigateur (icône 🔒 à gauche de l'adresse, puis Notifications), puis réessayez.</p><div class="actions"><button class="btn small" data-ok>Compris</button></div>`,
+    ios: `<p>Sur iPhone, les notifications fonctionnent uniquement depuis l'<b>application installée</b> (iOS 16.4 ou plus récent).</p><ol><li>Dans Safari, appuyez sur <b>Partager</b> ⬆️ puis <b>« Sur l'écran d'accueil »</b>.</li><li>Ouvrez l'application KAD SERVICE depuis l'écran d'accueil.</li><li>Revenez ici et activez les notifications.</li></ol><div class="actions"><button class="btn small" data-ok>Compris</button></div>`,
+    non: `<p>Ce navigateur ne permet pas les notifications. Utilisez <b>Chrome</b> ou <b>Edge</b>, ou l'application installée sur iPhone.</p><div class="actions"><button class="btn small" data-ok>Compris</button></div>`
+  }[e];
+  box.innerHTML = `<div class="install-help-card" role="dialog" aria-label="Notifications"><strong>🔔 Notifications</strong>${txt}</div>`;
+  box.addEventListener('click', async ev => {
+    if (ev.target === box || ev.target.closest('[data-ok]')) return box.remove();
+    if (ev.target.closest('[data-on]')) {
+      try { await Push.activer(); toast('Notifications activées sur cet appareil'); } catch (err) { toast(err.message || 'Activation impossible', true); }
+      box.remove(); majBoutonNotif();
+    }
+    if (ev.target.closest('[data-off]')) { await Push.desactiver(); toast('Notifications désactivées'); box.remove(); majBoutonNotif(); }
+  });
+  document.body.appendChild(box);
+}
+
 /* ---------- Calendrier commun (prof et élève) ---------- */
 const fmtLong = d => new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const pad = n => String(n).padStart(2, '0');
@@ -308,6 +349,7 @@ function lireForm(root) {
 async function liberer(c) {
   if (c.origine === 'eleve') { await q(sb.from('creneaux').delete().eq('id', c.id)); toast('Demande refusée'); }
   else { await q(sb.from('creneaux').update({ statut: 'libre', eleve_id: null }).eq('id', c.id)); toast('Créneau libéré'); }
+  if (c.eleve_id) notifierEleve(c.eleve_id, c.statut === 'demande' ? 'Demande de créneau refusée' : 'Cours annulé', fmtLong(c.debut) + ' · ' + fmtDur(c.duree) + '. Choisissez un autre créneau dans votre calendrier.');
 }
 
 async function calendrier(p, cfg) {
@@ -635,10 +677,12 @@ const Prof = {
           </div>`;
         det.querySelectorAll('[data-a]').forEach(x => x.onclick = async () => {
           const a = x.dataset.a;
-          if (a === 'ok') { await q(sb.from('creneaux').update({ statut: 'confirme' }).eq('id', c.id)); toast('Cours confirmé'); }
+          if (a === 'ok') { await q(sb.from('creneaux').update({ statut: 'confirme' }).eq('id', c.id)); toast('Cours confirmé');
+            notifierEleve(c.eleve_id, 'Cours confirmé ✅', fmtLong(c.debut) + ' · ' + fmtDur(c.duree) + ' · ' + (c.format || '')); }
           if (a === 'libre') await liberer(c);
           if (a === 'del') { if (!confirm('Supprimer ce créneau ?')) return; await q(sb.from('creneaux').delete().eq('id', c.id)); toast('Créneau supprimé'); }
-          if (a === 'seance') { await q(sb.from('seances').insert({ eleve_id: c.eleve_id, date: c.debut.slice(0, 10), ...heuresCreneau(c), duree: c.duree, contenu: '' })); toast('Séance créée : l\'élève peut signer'); }
+          if (a === 'seance') { await q(sb.from('seances').insert({ eleve_id: c.eleve_id, date: c.debut.slice(0, 10), ...heuresCreneau(c), duree: c.duree, contenu: '' })); toast('Séance créée : l\'élève peut signer');
+            notifierEleve(c.eleve_id, 'Émargement à signer', 'Séance du ' + fmtLong(c.debut) + ' : signez votre présence dans votre espace.'); }
           refresh();
         });
       },
@@ -682,6 +726,7 @@ const Prof = {
       if (!id) return toast('Choisissez un élève', true);
       state.sel = id;
       await q(sb.from('questionnaires').insert({ eleve_id: id, type }));
+      notifierEleve(id, 'Questionnaire à remplir', QUESTIONNAIRES[type].titre + ' : quelques minutes suffisent, merci !');
       toast('Questionnaire envoyé'); Prof.questionnaires(p);
     };
     p.querySelectorAll('[data-voir]').forEach(b => b.onclick = () => { const x = qs.find(y => y.id === b.dataset.voir); printHtml(qVoir(x, nom(x.eleve_id))); });
@@ -710,6 +755,8 @@ const Prof = {
       const statut = box.querySelector('[name=statut]').value;
       await q(sb.from('reclamations').update({ statut, traitement: box.querySelector('[name=traitement]').value,
         traite_le: statut === 'traitee' ? new Date().toISOString() : null }).eq('id', box.dataset.id));
+      const rr = rs.find(x => x.id === box.dataset.id);
+      if (rr && rr.eleve_id && statut === 'traitee' && rr.statut !== 'traitee') notifierEleve(rr.eleve_id, 'Réclamation traitée', 'Votre réclamation « ' + (rr.objet || 'sans objet') + ' » a été traitée.');
       toast('Réclamation mise à jour'); Prof.reclamations(p);
     });
   },
@@ -859,11 +906,13 @@ const Prof = {
       toast(rows.length + ' créneau(x) ajouté(s)'); Prof.creneaux(p);
     };
     const act = (sel, fn) => p.querySelectorAll(sel).forEach(b => b.onclick = async () => { await fn(cr.find(c => c.id === Object.values(b.dataset)[0])); Prof.creneaux(p); });
-    act('[data-ok]', c => q(sb.from('creneaux').update({ statut: 'confirme' }).eq('id', c.id)).then(() => toast('Réservation acceptée')));
+    act('[data-ok]', c => q(sb.from('creneaux').update({ statut: 'confirme' }).eq('id', c.id)).then(() => {
+      toast('Réservation acceptée'); notifierEleve(c.eleve_id, 'Cours confirmé ✅', fmtLong(c.debut) + ' · ' + fmtDur(c.duree) + ' · ' + (c.format || '')); }));
     act('[data-refus]', c => liberer(c));
     act('[data-del]', c => confirm('Supprimer ce créneau ?') ? q(sb.from('creneaux').delete().eq('id', c.id)) : null);
     act('[data-seance]', c => q(sb.from('seances').insert({ eleve_id: c.eleve_id, date: c.debut.slice(0, 10), ...heuresCreneau(c), duree: c.duree, contenu: '' }))
-      .then(() => toast('Séance créée : l\'élève peut maintenant signer')));
+      .then(() => { toast('Séance créée : l\'élève peut maintenant signer');
+        notifierEleve(c.eleve_id, 'Émargement à signer', 'Séance du ' + fmtLong(c.debut) + ' : signez votre présence dans votre espace.'); }));
   },
 
   async eleves(p) {
@@ -955,6 +1004,7 @@ const Prof = {
         await q(sb.from('seances').insert({ eleve_id: el.id, date: f.date, heure_debut: f.heure_debut, heure_fin: f.heure_fin, duree, contenu: f.contenu,
           signature_prof: sigData(e.target.querySelector('.sig-box')) }));
         toast('Séance enregistrée'); load();
+        notifierEleve(el.id, 'Émargement à signer', 'Séance du ' + fmtD(f.date) + ' (' + f.heure_debut + ' – ' + f.heure_fin + ') : signez votre présence dans votre espace.');
       };
       v.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
         if (!confirm('Supprimer cette séance ?')) return;
@@ -1026,6 +1076,7 @@ const Prof = {
           signature_prof: sigData(e.target.querySelector('.sig-box'))
         }));
         toast('Évaluation enregistrée'); load();
+        notifierEleve(el.id, 'Nouvelle évaluation', (f.type || 'Évaluation') + ' du ' + fmtD(f.date) + ' : consultez-la et signez-la dans votre espace.');
       };
       v.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => printHtml(evalHtml(evs.find(x => x.id === b.dataset.pdf), el.nom)));
       v.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
