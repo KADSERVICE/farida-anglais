@@ -1,6 +1,6 @@
 /* ========== À PERSONNALISER ========== */
 const CONFIG = {
-  email: "adresse@exemple.fr",   // e-mail de Farida (reçoit les demandes)
+  email: "contact@kad-service.fr",   // e-mail de KAD SERVICE (reçoit les demandes)
   telephone: "06 00 00 00 00"    // téléphone affiché
 };
 /* ===================================== */
