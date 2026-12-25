@@ -16,6 +16,10 @@ const sigData = box => box.querySelector('canvas').dataset.signed ? box.querySel
 const fmtDur = h => { h = parseFloat(h) || 0; const H = Math.floor(h), M = Math.round((h - H) * 60); return H ? `${H}h${M ? String(M).padStart(2, '0') : ''}` : `${M} min`; };
 const DUREES = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4];
 const dureeSelect = (name = 'duree', val = 1) => `<select name="${name}">${DUREES.map(d => `<option value="${d}" ${d == val ? 'selected' : ''}>${fmtDur(d)}</option>`).join('')}</select>`;
+const horaires = s => s.heure_debut ? `${s.heure_debut.slice(0, 5)} – ${(s.heure_fin || '').slice(0, 5)}` : (s.periode || '');
+/* Heures de début et de fin d'une séance à partir d'un créneau (heure locale) */
+const heuresCreneau = c => { const d = new Date(c.debut), f = new Date(d.getTime() + c.duree * 3600e3), h = x => String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0');
+  return { heure_debut: h(d), heure_fin: h(f) }; };
 const sum = (arr, k) => arr.reduce((s, x) => s + (parseFloat(x[k]) || 0), 0);
 const docHead = t => `<div class="print-head"><h2>${t}</h2><div>KAD SERVICE · Formations en anglais · Mulhouse</div></div>`;
 
@@ -131,8 +135,8 @@ function emargementHtml(eleve, seances) {
   const fait = sum(seances, 'duree');
   return `${docHead('Fiche de suivi de formation – émargement')}
     <p><strong>Élève :</strong> ${esc(eleve.nom)} · <strong>Forfait :</strong> ${eleve.heures_forfait || 0} h · <strong>Réalisé :</strong> ${fait} h</p>
-    <table class="suivi"><thead><tr><th>Date</th><th>Période</th><th>Durée</th><th>Contenu</th><th>Signature élève</th><th>Signature formatrice</th></tr></thead><tbody>
-    ${seances.map(s => `<tr><td>${fmtD(s.date)}</td><td>${esc(s.periode || '')}</td><td>${fmtDur(s.duree)}</td><td>${esc(s.contenu)}</td>
+    <table class="suivi"><thead><tr><th>Date</th><th>Horaires</th><th>Durée</th><th>Contenu</th><th>Signature élève</th><th>Signature formatrice</th></tr></thead><tbody>
+    ${seances.map(s => `<tr><td>${fmtD(s.date)}</td><td>${esc(horaires(s))}</td><td>${fmtDur(s.duree)}</td><td>${esc(s.contenu)}</td>
       <td>${s.signature_eleve ? `<img class="sig-img" src="${s.signature_eleve}" alt="">` : '<span class="muted">non signée</span>'}</td>
       <td>${s.signature_prof ? `<img class="sig-img" src="${s.signature_prof}" alt="">` : ''}</td></tr>`).join('')}
     </tbody></table>`;
@@ -248,7 +252,7 @@ async function exporterDonnees(btn) {
     const feuilles = {
       'Élèves': el.map(e => ({ Nom: e.nom, 'E-mail': e.email, Profil: e.profil, 'Forfait (h)': e.heures_forfait,
         'Heures réalisées': sum(se.filter(s => s.eleve_id === e.id), 'duree'), Formation: STATUT[e.statut_formation] || 'En cours', 'Ajouté le': d(e.created_at) })),
-      'Séances et émargement': se.map(s => ({ Élève: nom(s.eleve_id), Date: d(s.date), Période: s.periode || '', 'Durée (h)': s.duree, Contenu: s.contenu || '',
+      'Séances et émargement': se.map(s => ({ Élève: nom(s.eleve_id), Date: d(s.date), 'Heure de début': (s.heure_debut || '').slice(0, 5), 'Heure de fin': (s.heure_fin || '').slice(0, 5), 'Durée (h)': s.duree, Contenu: s.contenu || '',
         'Signée par l\'élève': s.signature_eleve ? 'Oui' : 'Non', 'Signée le': dt(s.signee_le), 'Signée par la formatrice': s.signature_prof ? 'Oui' : 'Non' })),
       'Évaluations': ev.map(x => Object.assign({ Élève: nom(x.eleve_id), Date: d(x.date), Type: x.type, Niveau: x.niveau },
         Object.fromEntries(SKILLS.map(s => [s, (x.notes || {})[s] || ''])),
@@ -495,7 +499,7 @@ const Eleve = {
     if (!seances.length) { p.innerHTML = '<div class="tool"><p class="muted">Aucune séance enregistrée pour le moment.</p></div>'; return; }
     p.innerHTML = `<div class="tool"><ul class="list">${seances.map(s => `
       <li data-id="${s.id}" style="align-items:flex-start">
-        <div><strong>${fmtD(s.date)}</strong> · ${fmtDur(s.duree)}<br><span class="muted">${esc(s.contenu) || ''}</span></div>
+        <div><strong>${fmtD(s.date)}</strong>${s.heure_debut ? ' · ' + esc(horaires(s)) : ''} · ${fmtDur(s.duree)}<br><span class="muted">${esc(s.contenu) || ''}</span></div>
         <div style="min-width:260px">${s.signature_eleve
           ? `<img class="sig-img" src="${s.signature_eleve}" alt=""><br><small class="muted">Signé le ${fmtDT(s.signee_le)}</small>`
           : `${sigBox('sig-mini')}<button class="btn small" data-signer style="margin-top:8px">Signer ma présence</button>`}</div>
@@ -628,7 +632,7 @@ const Prof = {
           if (a === 'ok') { await q(sb.from('creneaux').update({ statut: 'confirme' }).eq('id', c.id)); toast('Cours confirmé'); }
           if (a === 'libre') await liberer(c);
           if (a === 'del') { if (!confirm('Supprimer ce créneau ?')) return; await q(sb.from('creneaux').delete().eq('id', c.id)); toast('Créneau supprimé'); }
-          if (a === 'seance') { await q(sb.from('seances').insert({ eleve_id: c.eleve_id, date: c.debut.slice(0, 10), duree: c.duree, contenu: '' })); toast('Séance créée : l\'élève peut signer'); }
+          if (a === 'seance') { await q(sb.from('seances').insert({ eleve_id: c.eleve_id, date: c.debut.slice(0, 10), ...heuresCreneau(c), duree: c.duree, contenu: '' })); toast('Séance créée : l\'élève peut signer'); }
           refresh();
         });
       },
@@ -852,7 +856,7 @@ const Prof = {
     act('[data-ok]', c => q(sb.from('creneaux').update({ statut: 'confirme' }).eq('id', c.id)).then(() => toast('Réservation acceptée')));
     act('[data-refus]', c => liberer(c));
     act('[data-del]', c => confirm('Supprimer ce créneau ?') ? q(sb.from('creneaux').delete().eq('id', c.id)) : null);
-    act('[data-seance]', c => q(sb.from('seances').insert({ eleve_id: c.eleve_id, date: c.debut.slice(0, 10), duree: c.duree, contenu: '' }))
+    act('[data-seance]', c => q(sb.from('seances').insert({ eleve_id: c.eleve_id, date: c.debut.slice(0, 10), ...heuresCreneau(c), duree: c.duree, contenu: '' }))
       .then(() => toast('Séance créée : l\'élève peut maintenant signer')));
   },
 
@@ -919,16 +923,16 @@ const Prof = {
         <form id="seForm" style="margin-top:20px"><h3>Ajouter une séance</h3>
           <div class="row">
             <div><label>Date</label><input type="date" name="date" value="${today()}" required></div>
-            <div><label>Durée</label>${dureeSelect()}</div>
-            <div><label>Période</label><select name="periode"><option value="">—</option><option>Matin</option><option>Après-midi</option><option>Journée</option></select></div>
+            <div><label>Heure de début</label><input type="time" name="heure_debut" value="17:00" required></div>
+            <div><label>Heure de fin</label><input type="time" name="heure_fin" value="18:00" required></div>
           </div>
           <div style="margin-bottom:16px"><label>Contenu de la séance</label><textarea name="contenu"></textarea></div>
           <div style="margin-bottom:16px;max-width:420px"><label>Ma signature (formatrice)</label>${sigBox()}</div>
           <button class="btn">Enregistrer</button>
         </form>
         <div class="tool" style="margin-top:20px"><h3>Séances de ${esc(el.nom)} · ${sum(seances, 'duree')} / ${el.heures_forfait || 0} h</h3>
-          ${seances.length ? `<table class="suivi"><thead><tr><th>Date</th><th>Période</th><th>Durée</th><th>Contenu</th><th>Signature élève</th><th></th></tr></thead><tbody>
-          ${seances.map(s => `<tr><td>${fmtD(s.date)}</td><td>${esc(s.periode || '')}</td><td>${fmtDur(s.duree)}</td><td>${esc(s.contenu)}</td>
+          ${seances.length ? `<table class="suivi"><thead><tr><th>Date</th><th>Horaires</th><th>Durée</th><th>Contenu</th><th>Signature élève</th><th></th></tr></thead><tbody>
+          ${seances.map(s => `<tr><td>${fmtD(s.date)}</td><td>${esc(horaires(s))}</td><td>${fmtDur(s.duree)}</td><td>${esc(s.contenu)}</td>
             <td>${s.signature_eleve ? `<img class="sig-img" src="${s.signature_eleve}" alt="">` : '<span class="badge b-demande">En attente</span>'}</td>
             <td><button class="x" data-del="${s.id}" title="Supprimer">✕</button></td></tr>`).join('')}</tbody></table>`
             : '<p class="muted">Aucune séance.</p>'}
@@ -939,8 +943,11 @@ const Prof = {
       v.querySelector('#seForm').onsubmit = async e => {
         e.preventDefault();
         const f = Object.fromEntries(new FormData(e.target));
-        await q(sb.from('seances').insert({ eleve_id: el.id, date: f.date, duree: parseFloat(f.duree) || 1, contenu: f.contenu,
-          periode: f.periode || null, signature_prof: sigData(e.target.querySelector('.sig-box')) }));
+        const [h1, m1] = f.heure_debut.split(':').map(Number), [h2, m2] = f.heure_fin.split(':').map(Number);
+        const duree = Math.round(((h2 * 60 + m2) - (h1 * 60 + m1)) / 60 * 100) / 100;
+        if (!(duree > 0)) return toast('L\'heure de fin doit être après l\'heure de début', true);
+        await q(sb.from('seances').insert({ eleve_id: el.id, date: f.date, heure_debut: f.heure_debut, heure_fin: f.heure_fin, duree, contenu: f.contenu,
+          signature_prof: sigData(e.target.querySelector('.sig-box')) }));
         toast('Séance enregistrée'); load();
       };
       v.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
