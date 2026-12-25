@@ -1,4 +1,5 @@
 /* Notifications sur téléphone (push) – espaces élève et professeure */
+const PUSH_FONCTION = "swift-function";   // nom de la fonction Supabase qui envoie les notifications
 const VAPID_PUBLIC_KEY = "BIQpbfMzZtB00ELbyetfJuNC6NSBWfBZKkqpGhcT3dYopWTC31Vm1lQXrhMXNQDwUR3YZCcvJ0_F-CdJNEYiWes";
 const Push = {
   supporte: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
@@ -28,6 +29,6 @@ const Push = {
   /* cible : 'prof' ou identifiant d'un élève */
   envoyer(cible, titre, message) {
     if (!cible) return;
-    sb.functions.invoke('notifier', { body: { cible, titre, message } }).catch(() => {});
+    sb.functions.invoke(PUSH_FONCTION, { body: { cible, titre, message } }).catch(() => {});
   }
 };
