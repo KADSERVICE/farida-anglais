@@ -151,7 +151,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   const show = () => document.querySelectorAll('[data-install], [data-install-card]').forEach(el => el.hidden = false);
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptEvt = e; show(); });
   window.addEventListener('appinstalled', () => document.querySelectorAll('[data-install], [data-install-card]').forEach(el => el.hidden = true));
-  if (ios) document.addEventListener('DOMContentLoaded', show);
+  /* L'icône est toujours visible (sauf application déjà ouverte) : si le navigateur ne propose pas
+     l'installation directe, un clic affiche la marche à suivre. */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
   document.addEventListener('click', async e => {
     if (!e.target.closest('[data-install]')) return;
     if (promptEvt) { promptEvt.prompt(); await promptEvt.userChoice; promptEvt = null; return; }
@@ -160,7 +162,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     box.innerHTML = `<div class="install-help-card" role="dialog" aria-label="Installer l'application">
       <strong>Installer sur ${ios ? 'iPhone / iPad' : 'votre appareil'}</strong>
       ${ios ? `<ol><li>Ouvrez ce site dans <b>Safari</b>.</li><li>Appuyez sur le bouton <b>Partager</b> (carré avec une flèche ⬆️).</li><li>Choisissez <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.</li></ol>`
-            : `<p>Dans le menu du navigateur (⋮), choisissez <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.</p>`}
+            : /firefox/i.test(navigator.userAgent) ? `<p>Firefox ne permet pas d'installer l'application. Ouvrez ce site dans <b>Chrome</b> ou <b>Edge</b>.</p>`
+            : `<p>Cliquez sur l'icône d'installation <b>⊕</b> dans la barre d'adresse, en haut à droite, ou ouvrez le menu <b>⋮</b> puis <b>« Installer KAD SERVICE »</b>.</p>`}
       <button type="button" class="btn small">J'ai compris</button></div>`;
     box.addEventListener('click', ev => { if (ev.target === box || ev.target.tagName === 'BUTTON') box.remove(); });
     document.body.appendChild(box);
