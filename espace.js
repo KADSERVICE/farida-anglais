@@ -56,6 +56,7 @@ const ICONS = {
   file: '<path d="M6.500 3.500h7l4 4v13h-11z"/><path d="M13.500 3.500v4h4"/>',
   edit: '<path d="M4 20h4L19 9a2.800 2.800 0 0 0-4-4L4 16z"/><path d="M13.500 6.500l4 4"/>',
   book: '<path d="M5 4.500h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
+  install: '<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 7v7.500M9 11.500l3 3 3-3"/>',
   more: '<circle cx="6" cy="12" r="1.300"/><circle cx="12" cy="12" r="1.300"/><circle cx="18" cy="12" r="1.300"/>'
 };
 const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ICONS.more}</svg>`;
@@ -68,6 +69,7 @@ function tabs(title, defs) {
       <aside class="app-side">
         <div class="app-hello">${title}</div>
         <nav class="app-nav" aria-label="Sections">${defs.map((d, i) => `<button class="app-item" data-i="${i}">${ico(d[2])}<span>${d[0]}</span></button>`).join('')}</nav>
+        <button class="app-item app-item-install" data-install hidden>${ico('install')}<span>Installer l'application</span></button>
       </aside>
       <div class="app-main">
         <p class="app-greet">${title}</p>
@@ -93,10 +95,13 @@ function tabs(title, defs) {
   if (more) more.onclick = () => {
     const sheet = document.createElement('div');
     sheet.className = 'app-sheet';
-    sheet.innerHTML = `<div class="app-sheet-card">${defs.slice(MAX).map((d, j) => `<button class="app-item" data-j="${MAX + j}">${ico(d[2])}<span>${d[0]}</span></button>`).join('')}</div>`;
+    const installable = !document.documentElement.classList.contains('app-mode');
+    sheet.innerHTML = `<div class="app-sheet-card">${defs.slice(MAX).map((d, j) => `<button class="app-item" data-j="${MAX + j}">${ico(d[2])}<span>${d[0]}</span></button>`).join('')}
+      ${installable ? `<button class="app-item app-item-install" data-install>${ico('install')}<span>Installer l'application</span></button>` : ''}</div>`;
     sheet.onclick = e => { const b = e.target.closest('[data-j]'); if (b) show(+b.dataset.j); sheet.remove(); };
     document.body.appendChild(sheet);
   };
+  if (!document.documentElement.classList.contains('app-mode')) app.querySelectorAll('[data-install]').forEach(el => el.hidden = false);
   show(0);
 }
 

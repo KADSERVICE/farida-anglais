@@ -430,3 +430,11 @@ footer{background:var(--ink);color:#aeb6cf;text-align:left;padding:44px 0}
 .install-icon.app-install{position:static;width:36px;height:36px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
 .install-icon.app-install:hover{background:rgba(255,255,255,.2);border-color:var(--yellow)}
 .install-icon.app-install svg{width:20px;height:20px}
+/* Installation : rubrique du menu et lien discret */
+.app-item-install{margin-top:10px;border-top:1px solid var(--line);border-radius:0 0 8px 8px;padding-top:14px;font-weight:600}
+.app-item-install[hidden]{display:none}
+.app-sheet-card .app-item-install{margin-top:6px}
+.install-link{text-align:center;margin:16px 0 0}
+.install-link[hidden]{display:none}
+.install-link button{background:none;border:0;font:inherit;font-size:.92rem;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.install-link button:hover{color:var(--ink)}
