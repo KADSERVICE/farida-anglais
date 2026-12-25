@@ -38,10 +38,9 @@ function bindSignatures(root) { root.querySelectorAll('.sig-box').forEach(initSi
 
 /* ---------- Notifications e-mail à la professeure ---------- */
 let _cleW3 = null;
-/* Désactivé à la demande : les e-mails ne partent plus que depuis les formulaires du site public
-   (contact, rendez-vous, réclamation). Les demandes de créneaux, réservations, réclamations
-   faites dans l'espace et premières connexions restent visibles dans l'espace professeure. */
-const NOTIFS_ESPACE = false;   // seule la première connexion d'un élève reste notifiée
+/* Notifications e-mail des actions des élèves dans leur espace (demandes de créneau, réservations,
+   annulations, signatures d'émargement et d'évaluation, questionnaires, réclamations, 1re connexion). */
+const NOTIFS_ESPACE = true;
 async function notifierProf(sujet, champs, toujours) {
   if (!NOTIFS_ESPACE && !toujours) return;
   try {
@@ -455,7 +454,8 @@ const Eleve = {
             await q(sb.rpc('reserver', { p_id: c.id })); toast('Demande envoyée à Farida');
             notifierProf('Nouvelle réservation : ' + state.me.nom, { Eleve: state.me.nom, Creneau: fmtLong(c.debut), Duree: fmtDur(c.duree), Message: 'À valider dans votre calendrier.' });
           }
-          else { if (!confirm('Confirmer l\'annulation ?')) return; await q(sb.rpc('annuler_reservation', { p_id: c.id })); toast('Annulé'); }
+          else { if (!confirm('Confirmer l\'annulation ?')) return; await q(sb.rpc('annuler_reservation', { p_id: c.id })); toast('Annulé');
+            notifierProf('Annulation : ' + state.me.nom, { Eleve: state.me.nom, Creneau: fmtLong(c.debut), Message: c.statut === 'demande' ? 'Demande de créneau annulée par l\'élève.' : 'Cours annulé par l\'élève.' }); }
           refresh();
         });
       },
@@ -490,6 +490,8 @@ const Eleve = {
     p.querySelectorAll('[data-annuler]').forEach(b => b.onclick = async () => {
       if (!confirm('Annuler cette réservation ?')) return;
       await q(sb.rpc('annuler_reservation', { p_id: b.dataset.annuler }));
+      const ca = miens.find(x => x.id === b.dataset.annuler);
+      if (ca) notifierProf('Annulation : ' + state.me.nom, { Eleve: state.me.nom, Creneau: fmtLong(ca.debut), Message: 'Réservation annulée par l\'élève.' });
       toast('Réservation annulée'); Eleve.reserver(p);
     });
   },
@@ -509,6 +511,8 @@ const Eleve = {
       const li = b.closest('li'), sig = sigData(li.querySelector('.sig-box'));
       if (!sig) return toast('Signez dans le cadre avant de valider', true);
       await q(sb.rpc('signer_seance', { p_id: li.dataset.id, p_signature: sig }));
+      const ss = seances.find(x => x.id === li.dataset.id);
+      notifierProf('Émargement signé : ' + state.me.nom, { Eleve: state.me.nom, Seance: ss ? fmtD(ss.date) + (ss.heure_debut ? ' · ' + horaires(ss) : '') + ' · ' + fmtDur(ss.duree) : '', Message: 'L\'élève a signé sa présence.' });
       toast('Présence signée'); Eleve.emargement(p);
     });
   },
@@ -531,6 +535,7 @@ const Eleve = {
         const sig = sigData(v.querySelector('.sig-box'));
         if (!sig) return toast('Signez dans le cadre avant de valider', true);
         await q(sb.rpc('signer_evaluation', { p_id: ev.id, p_signature: sig }));
+        notifierProf('Évaluation signée : ' + state.me.nom, { Eleve: state.me.nom, Evaluation: fmtD(ev.date) + ' · ' + (ev.type || '') + ' · niveau ' + (ev.niveau || ''), Message: 'L\'élève a signé son évaluation.' });
         toast('Évaluation signée'); Eleve.evaluations(p);
       };
       v.scrollIntoView({ behavior: 'smooth' });
@@ -553,6 +558,7 @@ const Eleve = {
       v.querySelector('[data-send]').onclick = async () => {
         const r = qLire(v, x.type); if (!r) return;
         await q(sb.rpc('repondre_questionnaire', { p_id: x.id, p_reponses: r.reponses, p_note: r.note, p_objectifs: r.objectifs, p_recommande: r.recommande }));
+        notifierProf('Questionnaire rempli : ' + state.me.nom, { Eleve: state.me.nom, Questionnaire: QUESTIONNAIRES[x.type].titre, Note: r.note ? r.note + ' / 5' : '', Message: 'Réponses disponibles dans l\'onglet Questionnaires.' });
         toast('Merci pour vos réponses !'); Eleve.questionnaires(p);
       };
       v.scrollIntoView({ behavior: 'smooth' });
