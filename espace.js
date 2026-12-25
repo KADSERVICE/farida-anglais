@@ -34,7 +34,12 @@ function bindSignatures(root) { root.querySelectorAll('.sig-box').forEach(initSi
 
 /* ---------- Notifications e-mail à la professeure ---------- */
 let _cleW3 = null;
+/* Désactivé à la demande : les e-mails ne partent plus que depuis les formulaires du site public
+   (contact, rendez-vous, réclamation). Les demandes de créneaux, réservations, réclamations
+   faites dans l'espace et premières connexions restent visibles dans l'espace professeure. */
+const NOTIFS_ESPACE = false;
 async function notifierProf(sujet, champs) {
+  if (!NOTIFS_ESPACE) return;
   try {
     if (_cleW3 === null) {
       const r = await sb.from('contenu').select('valeur').eq('cle', 'web3forms_key');

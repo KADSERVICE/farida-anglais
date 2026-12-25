@@ -1,6 +1,6 @@
 /* Service worker : rend le site installable et affiche les pages déjà vues sans réseau.
    Les données (Supabase) ne sont jamais mises en cache. */
-const CACHE = 'kad-v11';
+const CACHE = 'kad-v12';
 const PAGES = ['./', 'index.html', 'connexion.html', 'espace.html', 'cours.html', 'contact.html', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
