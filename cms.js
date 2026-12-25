@@ -40,7 +40,13 @@ const CMS = {
   },
 
   async load() {
-    if (typeof supabase === 'undefined' || typeof SUPABASE_URL === 'undefined') return;
+    const pret = () => document.documentElement.classList.remove('cms-wait');
+    /* 1. Affichage immédiat des textes déjà connus (mémorisés lors de la visite précédente) */
+    try {
+      const memo = JSON.parse(localStorage.getItem('kad_contenu') || 'null');
+      if (memo) { window.KAD_CONTENU = Object.assign(window.KAD_CONTENU || {}, memo); CMS.apply(memo); pret(); }
+    } catch (e) {}
+    if (typeof supabase === 'undefined' || typeof SUPABASE_URL === 'undefined') return pret();
     try {
       const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       /* Déjà connecté : le bouton « Connexion » devient « Mon espace » */
@@ -49,11 +55,13 @@ const CMS = {
         document.querySelectorAll('a[href="connexion.html"].nav-btn').forEach(a => { a.textContent = 'Mon espace'; a.href = 'espace.html'; });
       });
       const { data, error } = await client.from('contenu').select('cle, valeur');
-      if (error || !data) return;
+      if (error || !data) return pret();
       const map = Object.fromEntries(data.map(r => [r.cle, r.valeur]));
       window.KAD_CONTENU = Object.assign(window.KAD_CONTENU || {}, map);
       CMS.apply(map);
+      try { localStorage.setItem('kad_contenu', JSON.stringify(map)); } catch (e) {}
     } catch (e) { console.warn('Contenu non chargé', e); }
+    pret();
   }
 };
 if (!document.getElementById('app')) CMS.load();
