@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /espace.html
+Disallow: /connexion.html
+
+Sitemap: https://kad-service.fr/sitemap.xml
