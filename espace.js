@@ -40,7 +40,7 @@ function bindSignatures(root) { root.querySelectorAll('.sig-box').forEach(initSi
 let _cleW3 = null;
 /* Notifications e-mail des actions des élèves dans leur espace (demandes de créneau, réservations,
    annulations, signatures d'émargement et d'évaluation, questionnaires, réclamations, 1re connexion). */
-const NOTIFS_ESPACE = true;
+const NOTIFS_ESPACE = false;  // e-mails depuis l espace : seulement la première connexion (le reste passe par les notifications téléphone)
 async function notifierProf(sujet, champs, toujours) {
   if (typeof Push !== 'undefined') {
     const detail = [champs.Creneau, champs.Seance, champs.Evaluation, champs.Questionnaire, champs.Objet].filter(Boolean).join(' · ') || champs.Message || '';
