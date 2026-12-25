@@ -427,3 +427,6 @@ footer{background:var(--ink);color:#aeb6cf;text-align:left;padding:44px 0}
 .install-icon[hidden]{display:none}
 .install-icon svg{width:22px;height:22px}
 .install-icon:hover{background:var(--yellow-soft);border-color:var(--yellow)}
+.install-icon.app-install{position:static;width:36px;height:36px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.install-icon.app-install:hover{background:rgba(255,255,255,.2);border-color:var(--yellow)}
+.install-icon.app-install svg{width:20px;height:20px}
